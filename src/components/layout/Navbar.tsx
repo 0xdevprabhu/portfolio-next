@@ -1,10 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { profileData } from "@/data/profile";
 import { useTheme } from "../theme/ThemeProvider";
+import {
+  navigateToSection,
+  subscribeActiveSection,
+  subscribeScrollMetrics,
+} from "@/lib/scrollSpy";
 import {
   Home,
   User,
@@ -33,100 +38,24 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState("home");
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const scrollLockRef = useRef<{
-    target: string;
-    targetTop: number;
-    expiresAt: number;
-  } | null>(null);
-
   const handleSectionNavigate = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
       if (!href.startsWith("#")) return;
       e.preventDefault();
-
-      const sectionId = href.substring(1);
-      setActiveSection(sectionId);
-
-      const el = document.getElementById(sectionId);
-      const targetTop =
-        sectionId === "home" || !el
-          ? 0
-          : Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24);
-
-      scrollLockRef.current = {
-        target: sectionId,
-        targetTop,
-        expiresAt: Date.now() + 900,
-      };
-
-      window.scrollTo({
-        top: targetTop,
-        behavior: "smooth",
-      });
-
-      if (typeof window !== "undefined") {
-        window.history.replaceState(null, "", href);
-      }
+      navigateToSection(href, true);
     },
     []
   );
 
   useEffect(() => {
-    const clearLockOnManualInput = () => {
-      scrollLockRef.current = null;
-    };
-
-    const handleScroll = () => {
-      const scrollPos = window.scrollY || document.documentElement.scrollTop;
-      setIsScrolled(scrollPos > 15);
-
-      if (scrollLockRef.current) {
-        const { targetTop, expiresAt } = scrollLockRef.current;
-        if (Math.abs(scrollPos - targetTop) <= 10 || Date.now() > expiresAt) {
-          scrollLockRef.current = null;
-        } else {
-          return;
-        }
-      }
-
-      if (scrollPos < 60) {
-        setActiveSection("home");
-        return;
-      }
-
-      const isNearBottom =
-        window.innerHeight + scrollPos >= document.documentElement.scrollHeight - 60;
-      if (isNearBottom) {
-        setActiveSection("contact");
-        return;
-      }
-
-      const focusLine = scrollPos + Math.min(window.innerHeight * 0.35, 260);
-      let currentMatched = "home";
-
-      for (const link of navLinks) {
-        const sectionId = link.href.substring(1);
-        const el = document.getElementById(sectionId);
-        if (el) {
-          const sectionTop = el.getBoundingClientRect().top + scrollPos;
-          if (sectionTop <= focusLine) {
-            currentMatched = sectionId;
-          }
-        }
-      }
-
-      setActiveSection(currentMatched);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("wheel", clearLockOnManualInput, { passive: true });
-    window.addEventListener("touchstart", clearLockOnManualInput, { passive: true });
-    handleScroll();
+    const unsubSection = subscribeActiveSection(setActiveSection);
+    const unsubScroll = subscribeScrollMetrics((m) => {
+      setIsScrolled((prev) => (prev === m.isScrolled ? prev : m.isScrolled));
+    });
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("wheel", clearLockOnManualInput);
-      window.removeEventListener("touchstart", clearLockOnManualInput);
+      unsubSection();
+      unsubScroll();
     };
   }, []);
 
@@ -134,20 +63,19 @@ export function Navbar() {
     <>
       {/* Top Header Bar — Pinned Permanently at the Top */}
       <header
-        className={`fixed top-0 inset-x-0 w-full z-50 transition-all duration-200 ${
+        className={`fixed top-0 inset-x-0 w-full z-50 transition-colors duration-200 ${
           isScrolled
-            ? "bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs"
-            : "bg-white/80 dark:bg-slate-900/80 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border-b border-slate-200/40 dark:border-slate-800/40 sm:border-transparent"
+            ? "bg-white/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs"
+            : "bg-white/95 dark:bg-slate-900/95 sm:bg-transparent border-b border-slate-200/40 dark:border-slate-800/40 sm:border-transparent"
         }`}
       >
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-          {/* Logo / Brand with Personal Avatar Badge (Option 1) */}
+          {/* Logo / Brand with Personal Avatar Badge */}
           <Link
             href="#home"
             onClick={(e) => handleSectionNavigate(e, "#home")}
             className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none shrink-0"
           >
-            {/* Clean Profile Photo Badge + Live Online Pulsing Dot */}
             <div className="relative shrink-0">
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-xs transition-transform duration-300 group-hover:scale-105 overflow-hidden">
                 <Image
@@ -185,7 +113,7 @@ export function Navbar() {
           {/* Desktop Top Nav — Crisp Fixed-Icon Width-Expanding Pill */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-1 bg-white/95 dark:bg-slate-900/90 p-1.5 rounded-full border border-slate-200/85 dark:border-slate-700/70 shadow-sm backdrop-blur-xl"
+            className="hidden lg:flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 p-1.5 rounded-full border border-slate-200/85 dark:border-slate-700/70 shadow-sm"
           >
             {navLinks.map((link) => {
               const Icon = link.icon;
@@ -199,7 +127,7 @@ export function Navbar() {
                   onClick={(e) => handleSectionNavigate(e, link.href)}
                   aria-label={link.label}
                   title={link.label}
-                  className={`flex items-center justify-center rounded-full py-2 text-xs transition-[background-color,color,padding,box-shadow] duration-300 ease-out select-none ${
+                  className={`flex items-center justify-center rounded-full py-2 text-xs transition-[background-color,color,padding,box-shadow] duration-200 ease-out select-none ${
                     isActive
                       ? "px-4 text-white font-semibold shadow-sm"
                       : "px-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
@@ -212,7 +140,7 @@ export function Navbar() {
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   <span
-                    className="grid transition-[grid-template-columns,opacity,margin] duration-300 ease-out"
+                    className="grid transition-[grid-template-columns,opacity,margin] duration-200 ease-out"
                     style={{
                       gridTemplateColumns: isActive ? "1fr" : "0fr",
                       opacity: isActive ? 1 : 0,
@@ -228,24 +156,22 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right Controls: Desktop (Theme Modal Trigger + Let's Talk), Mobile (Let's Talk + Hamburger) */}
+          {/* Right Controls */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Desktop Theme Customizer Button (holds Dark/Light, Fast-Track, & Colors inside modal) */}
             <button
               type="button"
               onClick={() => setIsThemeCustomizerOpen(true)}
               aria-label="Open Theme & Display Settings"
               title="Theme, Dark Mode & Fast-Track"
-              className="hidden lg:flex items-center justify-center p-2.5 rounded-full bg-white/95 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/85 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-xs transition-all hover:scale-105"
+              className="hidden lg:flex items-center justify-center p-2.5 rounded-full bg-white/95 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/85 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-xs transition-transform hover:scale-105"
             >
               <Palette className="h-4 w-4" style={{ color: currentColorTheme.primary }} />
             </button>
 
-            {/* Primary Contact CTA: Let's Talk Pill */}
             <a
               href="#contact"
               onClick={(e) => handleSectionNavigate(e, "#contact")}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#070b2b] hover:bg-[#11194d] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 text-xs sm:text-[13px] font-bold shadow-[0_6px_18px_-4px_rgba(7,11,43,0.35)] transition-all duration-200 hover:scale-[1.03] active:scale-95 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#070b2b] hover:bg-[#11194d] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 text-xs sm:text-[13px] font-bold shadow-[0_6px_18px_-4px_rgba(7,11,43,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-95 whitespace-nowrap shrink-0"
             >
               <span>Let&apos;s Talk</span>
               <Send className="h-3.5 w-3.5 shrink-0" />
@@ -254,9 +180,9 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Floating Bottom Navigation Bar for Mobile Phones — Centered & Contained */}
+      {/* Floating Bottom Navigation Bar for Mobile Phones — Solid translucent surface for zero GPU blur stall */}
       <div className="lg:hidden fixed bottom-4 inset-x-0 px-4 z-40 pointer-events-none flex justify-center">
-        <div className="w-full max-w-sm bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-full border border-slate-200/80 dark:border-slate-800/80 shadow-2xl p-1.5 flex items-center justify-around pointer-events-auto">
+        <div className="w-full max-w-sm bg-white/95 dark:bg-slate-900/95 rounded-full border border-slate-200/85 dark:border-slate-800/85 shadow-2xl p-1.5 flex items-center justify-around pointer-events-auto">
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = activeSection === link.href.substring(1);
@@ -265,7 +191,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleSectionNavigate(e, link.href)}
-                className={`p-2 rounded-full transition-all duration-200 ${
+                className={`p-2 rounded-full transition-transform duration-200 ${
                   isActive
                     ? "text-white shadow-md scale-110"
                     : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"

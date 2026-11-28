@@ -1,8 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { curatedThemes, radiusPresets, fullColorSwatches } from "@/data/themes";
 import { ColorTheme, RadiusTheme } from "@/types";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface ThemeContextType {
   isDarkMode: boolean;
@@ -47,8 +51,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  // On initial mount, read preferences from localStorage
-  useEffect(() => {
+  // On initial mount, read preferences before first paint to avoid color flash
+  useIsomorphicLayoutEffect(() => {
     setIsMounted(true);
     try {
       // 1. Dark Mode: default to false (Light Mode) per prompt requirements
@@ -221,7 +225,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         toggleFastTrack,
       }}
     >
-      {children}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </ThemeContext.Provider>
   );
 }

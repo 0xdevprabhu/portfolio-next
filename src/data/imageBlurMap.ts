@@ -1,0 +1,27 @@
+// Auto-generated tiny WebP blurDataURL placeholders for instant zero-flash image loading
+export const IMAGE_BLUR_MAP: Record<string, string> = {
+  "/profile.webp": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQAgCdASoMAAwAAwBSJbACdAYpHge2LDERxAAA/vZ3kJJ8r/gQA+ShByeDq14NzJTOHE4lMbga6qFaPaE2iRczpyLlx8RW5xlpmTlD2c4LmkDeoBYaw7+TgpjNe9n0b/zfzkDu9UinxEaTq7w1/0+q9eFLwPAA",
+  "/assets/projects/agent.webp": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwAgCdASoMAAwAAwBSJYwCw7Ys3bY8eSANgADLFKCKL4b44v05Vq/1osV2D7k3Rp+R58TLUgs9MXpn3j6tztWjey8j8ZBf3rxtxN+ocJlCrpStYp0BAAAA",
+  "/assets/projects/ai_chatbot.webp": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoMAAcAAwBSJQBOgCPssTokAAD+95vMyYJ6aP4ZdIPW6Nd5Da7cTTbIAinTHkUUAAA=",
+  "/assets/projects/chessmate_ai.webp": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMAAcAAwBSJYwCdADceeNSugAA/vNTavw1u4HdtmFFqy2hUIos0cS9GDJ/aD5QI90hbOAmAc4iNn/sywwAAA==",
+  "/assets/projects/factory_buddy.webp": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAQCdASoMAAcAAwBSJZgCdAEPABlEbAAA/vMrLk2wiD1IzZnfUCU7GYHt9olyHlT5YtvkL8fKWzrwo9mx5eaAe4Ua6fK1q3ILfRnOzU0cSGHUIzR9YlzRAAA=",
+  "/assets/projects/foodcher.webp": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwAgCdASoMAAwAAwBSJbACdAYt9YgsijxLAAD+8/DEqjIZEl8U0Jl9vIAPx8GCDec17W9idtyKvF+s12Ci5ogU1QL8AVEjC489TGky71MOkaz2XVgC643OA2oZz5h/G9BFd+nUrCgAAA==",
+  "/assets/projects/grocerzap.webp": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAACwAQCdASoMAAwAAwBSJZQAAmcNNJbQAP7v5WNbpdIgn+WifvcrzoqiqHrSeMkIWOV1v22iFYcG3rDhx+dEkQe+psymDEE4ZtNlFIUJbEsHDge0fiQAAA==",
+  "/assets/projects/job_geter.webp": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAQCdASoMAAcAAwBSJQBOgCFsJf70e4AA/vQ6XUCDMe2tx56487hwj87OacqNe+lUoAAA",
+  "/assets/projects/mern_todo.webp": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoMAAcAAwBSJQBOgCKOwvt8AAD+9JL28r/lMAPKW/Xz5PM7ZEcnVFB77ZVKl8bAhZwAAA==",
+  "/assets/projects/niranya.webp": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAQCdASoMAAwAAwBSJZwAAlxJ0tIgAP5oSHycwGvVx80IhiJiXRG1169HXL0dCHKE7pprEKu+6BHzR6ziUMVH1rkqPUfPpSNfVjHgjDW3i4AA",
+  "/assets/projects/noxlay.webp": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAQCdASoMAAwAAwBSJQBOgCgAAP7zNlWfTYhpyEIJwggYmq/+WJ21AfwYYZAhhayMWoLIGMJj68AA",
+  "/assets/projects/portfolio_next.webp": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADQAQCdASoMAAcAAwBSJQBOgCHhYOcwAAD+9Xwa19gVFgSfTRrGygT8ankAAA==",
+  "/assets/projects/sirenpyro.webp": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAwAgCdASoMAAYAAwBSJQBOj+EEAAsbAy8uAAD++Ft1UBHQAuDJZbeFqvDjoti+CAile/DSwZna8Z+t5kt9xKAA",
+  "/assets/projects/smartmenu.webp": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAwAgCdASoMAAwAAwBSJYgCdAYvDkhtBHwvgAD+9q3xIH7lK5pVntsllYD71leOEijoQQM/4vF9KxmMqoqtT0eMFgDxtHetgKsn67LuKygeiU8Xb0wdTvnecxMgZbbM2zH9aMoAAAA=",
+  "/assets/certificates/certifications_page-0001.webp": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoMAAgAAwBSJYwCdAEUStNWTAAA/vSqUM2mVtmSiL6PReIFy6ZgI118EGEddr5gKPEof+dj0PQAAA==",
+  "/assets/certificates/certifications_page-0002.webp": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoIAAwAAwBSJZwAAxf9NzbrQAD+9jNogI2dkWi3giqxARTPouZNgcgsvAA=",
+  "/assets/certificates/certifications_page-0003.webp": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAQCdASoIAAwAAwBSJZwAAvrd4h+RFAAA/vYwwlHE7FrlIkHJgVfl/hAM08ESAAA=",
+  "/assets/certificates/certifications_page-0004.webp": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAQCdASoMAAgAAwBSJZQAAl0KpWKQAP73/1z/EO1HXx5NBIyBxpxOmQQrHhCD+/XbF9s6bvPCu/wAAAA=",
+  "/assets/certificates/certifications_page-0005.webp": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAACQAQCdASoJAAwAAwBSJaQAAp0B68AA/vYzaXzS7k4mIIxiN4+re5fRs3PlCGgtxsAAAA==",
+  "/assets/certificates/certifications_page-0006.webp": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoIAAwAAwBSJQBOgCKUpGmNwYAA/uhuTJMECZx2qW9OGqXn9h6Dhs1NViH46zilAPMd1FzOISXH8BWhPQAAAA==",
+  "/assets/certificates/certifications_page-0007.webp": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAAAwAQCdASoIAAwAAwBSJaQAA3AA/vXgMJdAz5gJQeL0GG5vmXIdtJgxThhQAA==",
+  "/assets/certificates/certifications_page-0008.webp": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAQCdASoIAAwAAwBSJZQAAueJ0LcAAP75d2cWZLt4+ZjeYJ1PA3NW13+AAA==",
+  "/assets/certificates/certifications_page-0009.webp": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADQAQCdASoIAAwAAwBSJZQAAueJ018G8AD++L8enIObG4rk964se9GVxIdUgAAA",
+  "/assets/certificates/full-stack-intern.webp": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAgCdASoIAAwAAwBSJZQCsAEO15Rs/6kAAP73QWT23F5Otv22dD642EeLImrSD3p93pfQye+AAA=="
+};

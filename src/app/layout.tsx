@@ -203,7 +203,7 @@ export default function RootLayout({
         {/* Structured Data (Schema.org / JSON-LD) */}
         <JsonLd />
 
-        {/* Anti-FOUC Theme Initialization Script */}
+        {/* Anti-FOUC Theme & Session Intro Initialization Script */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -215,15 +215,18 @@ export default function RootLayout({
                   } else {
                     document.documentElement.classList.remove('dark');
                   }
+                  if (sessionStorage.getItem('prabhu_intro_seen') === '1') {
+                    document.documentElement.dataset.introSeen = '1';
+                  }
                 } catch(e) {}
               })();
             `,
           }}
         />
       </head>
-      <body className="antialiased min-h-screen flex flex-col selection:bg-primary/20 selection:text-primary overflow-x-hidden w-full max-w-full">
+      <body className="antialiased min-h-screen flex flex-col selection:bg-primary/20 selection:text-primary overflow-x-clip w-full max-w-full">
         <ThemeProvider>
-          <LoadingScreen minDuration={2200} />
+          <LoadingScreen minDuration={1700} />
           <ScrollProgress />
           {children}
         </ThemeProvider>

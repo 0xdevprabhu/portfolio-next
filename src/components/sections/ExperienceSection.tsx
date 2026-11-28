@@ -81,17 +81,11 @@ export function ExperienceSection({
   return (
     <section
       id="experience"
-      className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50/50 dark:bg-slate-900/40 w-full max-w-full overflow-hidden"
+      className="contain-section py-20 px-4 sm:px-6 lg:px-8 bg-slate-50/50 dark:bg-slate-900/40 w-full max-w-full overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-2xl mx-auto mb-12"
-        >
+        {/* Section Header — 100% Instantly Visible */}
+        <div className="text-center max-w-2xl mx-auto mb-12">
           <span
             className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10"
             style={{ color: currentColorTheme.primary }}
@@ -108,12 +102,12 @@ export function ExperienceSection({
             className="h-1 w-12 mx-auto rounded-full mt-3"
             style={{ backgroundColor: currentColorTheme.primary }}
           />
-        </motion.div>
+        </div>
 
         {/* ================= DESKTOP: Circuit Metro Rail + Split Glass Spotlight ================= */}
         <div className="hidden md:block space-y-6">
           {/* Elevated Circuit Metro Rail Dock */}
-          <div className="relative rounded-3xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 px-6 pt-5 pb-6 shadow-sm">
+          <div className="relative rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 px-6 pt-5 pb-6 shadow-sm">
             {/* Top Rail Telemetry Header */}
             <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 dark:text-slate-500 mb-6">
               <span className="flex items-center gap-2">
@@ -274,16 +268,18 @@ export function ExperienceSection({
           <AnimatePresence mode="wait">
             <motion.div
               key={activeExp.id}
-              initial={{ opacity: 0, y: 14, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.99 }}
-              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              className="relative rounded-3xl bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-xl overflow-hidden"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl overflow-hidden"
             >
-              {/* Ambient Glow */}
+              {/* Zero-blur CSS Radial Ambient Glow */}
               <div
-                className="pointer-events-none absolute -top-28 -right-28 w-72 h-72 rounded-full blur-3xl opacity-15"
-                style={{ backgroundColor: currentColorTheme.primary }}
+                className="pointer-events-none absolute -top-28 -right-28 w-72 h-72 rounded-full opacity-15"
+                style={{
+                  background: `radial-gradient(circle, ${currentColorTheme.primary} 0%, transparent 70%)`,
+                }}
               />
 
               <div className="relative z-10 grid grid-cols-12">

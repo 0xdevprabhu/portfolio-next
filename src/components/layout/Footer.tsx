@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { profileData } from "@/data/profile";
 import { useTheme } from "../theme/ThemeProvider";
+import { navigateToSection, subscribeScrollMetrics } from "@/lib/scrollSpy";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -78,26 +79,41 @@ const SOCIAL_TILES = [
 function BackToTopRingButton({
   primaryColor,
   accentColor,
-  scrollPercent,
   onClick,
 }: {
   primaryColor: string;
   accentColor: string;
-  scrollPercent: number;
   onClick: () => void;
 }) {
   const radius = 15;
   const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference - (Math.min(100, Math.max(0, scrollPercent)) / 100) * circumference;
+  const circleRef = useRef<SVGCircleElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const lastPctRef = useRef<number>(-1);
+
+  useEffect(() => {
+    const unsub = subscribeScrollMetrics(({ progress }) => {
+      const clamped = Math.min(100, Math.max(0, progress));
+      if (circleRef.current) {
+        const dashOffset = circumference - (clamped / 100) * circumference;
+        circleRef.current.style.strokeDashoffset = `${dashOffset}`;
+      }
+      const rounded = Math.round(clamped);
+      if (textRef.current && rounded !== lastPctRef.current) {
+        lastPctRef.current = rounded;
+        textRef.current.textContent = `${rounded}% explored`;
+      }
+    });
+    return unsub;
+  }, [circumference]);
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label="Scroll back to top"
-      className="group w-fit sm:w-auto inline-flex items-center justify-center gap-3 pl-2.5 pr-4 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-700/80 shadow-[0_12px_30px_-8px_rgba(15,23,42,0.16)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300"
+      className="group w-fit sm:w-auto inline-flex items-center justify-center gap-3 pl-2.5 pr-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-700/80 shadow-[0_12px_30px_-8px_rgba(15,23,42,0.16)] hover:-translate-y-0.5 active:scale-[0.98] transition-transform duration-200"
     >
-      {/* Circular Live Scroll Progress Ring */}
       <span className="relative w-9 h-9 flex items-center justify-center shrink-0">
         <svg className="w-9 h-9 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
           <circle
@@ -110,6 +126,7 @@ function BackToTopRingButton({
             className="text-slate-200 dark:text-slate-700"
           />
           <circle
+            ref={circleRef}
             cx="18"
             cy="18"
             r={radius}
@@ -118,12 +135,11 @@ function BackToTopRingButton({
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={dashOffset}
-            className="transition-[stroke-dashoffset] duration-150 ease-out"
+            strokeDashoffset={circumference}
           />
         </svg>
         <span
-          className="absolute inset-1.5 rounded-full flex items-center justify-center text-white transition-transform duration-300 group-hover:-translate-y-0.5"
+          className="absolute inset-1.5 rounded-full flex items-center justify-center text-white transition-transform duration-200 group-hover:-translate-y-0.5"
           style={{
             background: `linear-gradient(135deg, ${accentColor}, ${primaryColor})`,
           }}
@@ -136,8 +152,11 @@ function BackToTopRingButton({
         <span className="text-xs font-bold text-slate-900 dark:text-white">
           Back to Top
         </span>
-        <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-          {Math.round(scrollPercent)}% explored
+        <span
+          ref={textRef}
+          className="text-[10px] font-mono text-slate-500 dark:text-slate-400"
+        >
+          0% explored
         </span>
       </span>
     </button>
@@ -150,7 +169,6 @@ export function Footer() {
 
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [istTime, setIstTime] = useState<string>("");
-  const [scrollPercent, setScrollPercent] = useState<number>(0);
 
   useEffect(() => {
     const updateClock = () => {
@@ -167,26 +185,9 @@ export function Footer() {
       }
     };
 
-    const updateScroll = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setScrollPercent(100);
-        return;
-      }
-      setScrollPercent(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)));
-    };
-
     updateClock();
-    updateScroll();
-
     const clockInterval = setInterval(updateClock, 30000);
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => {
-      clearInterval(clockInterval);
-      window.removeEventListener("scroll", updateScroll);
-    };
+    return () => clearInterval(clockInterval);
   }, []);
 
   const scrollToTop = () => {
@@ -199,13 +200,7 @@ export function Footer() {
   ) => {
     if (!href.startsWith("#")) return;
     e.preventDefault();
-    const id = href.substring(1);
-    const el = document.getElementById(id);
-    const targetTop =
-      id === "home" || !el
-        ? 0
-        : Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24);
-    window.scrollTo({ top: targetTop, behavior: "smooth" });
+    navigateToSection(href, false);
   };
 
   const handleCopyEmail = async () => {
@@ -219,24 +214,26 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative pt-14 pb-28 lg:pb-10 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-white via-[#f8faff] to-[#eef2ff]/60 dark:from-slate-950 dark:via-slate-950 dark:to-[#030712] text-slate-600 dark:text-slate-400 w-full max-w-full overflow-hidden">
-      {/* Subtle Ambient Theme Glow */}
+    <footer className="contain-section relative pt-14 pb-28 lg:pb-10 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-white via-[#f8faff] to-[#eef2ff]/60 dark:from-slate-950 dark:via-slate-950 dark:to-[#030712] text-slate-600 dark:text-slate-400 w-full max-w-full overflow-hidden">
+      {/* Zero-blur CSS Radial Ambient Glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div
-          className="absolute -top-24 left-1/4 w-[420px] h-[240px] rounded-full blur-[120px] opacity-15 dark:opacity-20"
-          style={{ backgroundColor: currentColorTheme.accent }}
+          className="absolute -top-24 left-1/4 w-[420px] h-[240px] rounded-full opacity-15 dark:opacity-20"
+          style={{
+            background: `radial-gradient(circle, ${currentColorTheme.accent} 0%, transparent 70%)`,
+          }}
         />
         <div
-          className="absolute bottom-0 right-1/4 w-[380px] h-[240px] rounded-full blur-[120px] opacity-15 dark:opacity-15"
-          style={{ backgroundColor: currentColorTheme.primary }}
+          className="absolute bottom-0 right-1/4 w-[380px] h-[240px] rounded-full opacity-15"
+          style={{
+            background: `radial-gradient(circle, ${currentColorTheme.primary} 0%, transparent 70%)`,
+          }}
         />
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10 space-y-10">
         {/* Top Out-of-the-Box Studio CTA Banner */}
-        <div
-          className="relative overflow-hidden rounded-[2rem] bg-white/90 dark:bg-slate-900/90 border border-white/95 dark:border-slate-800 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.1)] backdrop-blur-xl p-6 sm:p-8 lg:p-10"
-        >
+        <div className="relative overflow-hidden rounded-[2rem] bg-white/95 dark:bg-slate-900/95 border border-slate-200/70 dark:border-slate-800 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.1)] p-6 sm:p-8 lg:p-10">
           <div
             className="absolute top-0 inset-x-0 h-1"
             style={{
@@ -275,7 +272,7 @@ export function Footer() {
               <a
                 href="#contact"
                 onClick={(e) => scrollToSection(e, "#contact")}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm font-bold text-white shadow-lg transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                 style={{
                   background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary}, ${currentColorTheme.dark})`,
                   boxShadow: `0 12px 24px -6px ${currentColorTheme.glow}`,
@@ -288,7 +285,7 @@ export function Footer() {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 transition-all"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 transition-colors"
               >
                 {copiedEmail ? (
                   <>
@@ -313,7 +310,6 @@ export function Footer() {
 
         {/* Middle Bento Architectural Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
-          {/* Column 1: Brand Identity + Live Local Time */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
               <div
@@ -350,15 +346,14 @@ export function Footer() {
               fast, modern digital experiences engineered for real-world scale.
             </p>
 
-            {/* Live Sivakasi Location & Local Time Chips */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs">
                 <MapPin className="w-3.5 h-3.5" style={{ color: currentColorTheme.primary }} />
                 <span>Sivakasi, TN, India</span>
               </span>
 
               {istTime && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 text-xs font-mono font-medium text-slate-700 dark:text-slate-300 shadow-xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-mono font-medium text-slate-700 dark:text-slate-300 shadow-xs">
                   <Clock className="w-3.5 h-3.5 text-emerald-500" />
                   <span>{istTime} IST</span>
                 </span>
@@ -366,7 +361,6 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Column 2: Quick Navigation */}
           <div className="md:col-span-3 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
               <Sparkles
@@ -392,7 +386,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Tactile Bento Social Grid */}
           <div className="md:col-span-4 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               Connect Everywhere
@@ -406,7 +399,7 @@ export function Footer() {
                   target={href.startsWith("mailto:") ? undefined : "_blank"}
                   rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                   aria-label={name}
-                  className="group flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0"
+                  className="group flex items-center gap-2.5 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0"
                 >
                   <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 transition-colors">
                     <Icon
@@ -427,7 +420,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Architectural Bar + Progress Back-to-Top Capsule */}
+        {/* Bottom Architectural Bar + Zero-Rerender Progress Back-to-Top Capsule */}
         <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1 text-xs text-slate-500 dark:text-slate-400">
             <p className="font-medium text-slate-700 dark:text-slate-300">
@@ -441,7 +434,6 @@ export function Footer() {
           <BackToTopRingButton
             primaryColor={currentColorTheme.primary}
             accentColor={currentColorTheme.accent}
-            scrollPercent={scrollPercent}
             onClick={scrollToTop}
           />
         </div>
@@ -452,7 +444,7 @@ export function Footer() {
           aria-hidden="true"
         >
           <span
-            className="block font-black tracking-[0.14em] text-3xl sm:text-6xl lg:text-[6.25rem] leading-none text-transparent bg-clip-text opacity-15 dark:opacity-15"
+            className="block font-black tracking-[0.14em] text-3xl sm:text-6xl lg:text-[6.25rem] leading-none text-transparent bg-clip-text opacity-15"
             style={{
               backgroundImage: `linear-gradient(180deg, ${currentColorTheme.primary}, transparent)`,
             }}

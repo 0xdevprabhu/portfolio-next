@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { PortfolioImage } from "../ui/PortfolioImage";
 import { projectsData, utilityToolsData, workflowSteps } from "@/data/projects";
 import { Project } from "@/types";
 import { useTheme } from "../theme/ThemeProvider";
@@ -20,7 +20,6 @@ import {
   Sparkles,
   MoveRight,
 } from "lucide-react";
-import { motion } from "framer-motion";
 
 function extractHostname(url?: string): string {
   if (!url) return "localhost:3000";
@@ -33,14 +32,12 @@ function extractHostname(url?: string): string {
 
 interface BentoProjectCardProps {
   project: Project;
-  idx: number;
   isFeaturedBento: boolean;
   primaryColor: string;
 }
 
 function BentoProjectCard({
   project,
-  idx,
   isFeaturedBento,
   primaryColor,
 }: BentoProjectCardProps) {
@@ -58,19 +55,15 @@ function BentoProjectCard({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.55, delay: Math.min(idx * 0.07, 0.35), ease: [0.16, 1, 0.3, 1] }}
+    <div
       onMouseMove={handleMouseMove}
-      className={`group relative rounded-3xl overflow-hidden bg-white/95 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 w-[84vw] sm:w-[70vw] md:w-auto shrink-0 snap-center flex flex-col ${
+      className={`group relative rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-2xl transition-all duration-200 md:hover:-translate-y-1.5 w-[84vw] sm:w-[70vw] md:w-auto shrink-0 snap-center flex flex-col ${
         isFeaturedBento ? "md:col-span-2 lg:flex-row" : ""
       }`}
     >
-      {/* Dynamic Cursor Spotlight Glow */}
+      {/* Dynamic Cursor Spotlight Glow (Desktop hover) */}
       <div
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
+        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 z-10"
         style={{
           background:
             "radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in srgb, var(--primary) 16%, transparent), transparent 65%)",
@@ -85,35 +78,35 @@ function BentoProjectCard({
             : "w-full"
         }`}
       >
-        {/* Mini Browser Top Bar */}
-        <div className="h-8 px-3.5 flex items-center justify-between bg-slate-50/95 dark:bg-slate-900/95 border-b border-slate-200/70 dark:border-slate-800/80 z-20">
+        <div className="h-8 px-3.5 flex items-center justify-between bg-slate-50 dark:bg-slate-900 border-b border-slate-200/70 dark:border-slate-800/80 z-20">
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-rose-400/85" />
             <span className="w-2 h-2 rounded-full bg-amber-400/85" />
             <span className="w-2 h-2 rounded-full bg-emerald-400/85" />
           </div>
 
-          <div className="px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800/90 text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[155px]">
+          <div className="px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[155px]">
             {hostname}
           </div>
 
           <span className="flex items-center gap-1 text-[9px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             LIVE
           </span>
         </div>
 
-        {/* Screenshot Container */}
+        {/* Screenshot Container — Always pre-rendered with blur placeholder */}
         <div
-          className={`relative w-full overflow-hidden ${
+          className={`relative w-full overflow-hidden bg-slate-200/60 dark:bg-slate-800/60 ${
             isFeaturedBento ? "h-48 sm:h-56 lg:h-full lg:min-h-[260px]" : "h-44 sm:h-48"
           }`}
         >
-          <Image
+          <PortfolioImage
             src={project.image}
             alt={project.title}
             fill
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            loading="eager"
+            className="object-cover transition-transform duration-300 ease-out md:group-hover:scale-105"
             sizes={
               isFeaturedBento
                 ? "(max-width: 768px) 85vw, (max-width: 1200px) 80vw, 55vw"
@@ -121,9 +114,8 @@ function BentoProjectCard({
             }
           />
 
-          {/* Subtle Gradient Overlay + Desktop Hover Quick Actions */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden md:flex items-end justify-between p-4 z-20">
-            <div className="flex items-center gap-2 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden md:flex items-end justify-between p-4 z-20">
+            <div className="flex items-center gap-2 translate-y-2 group-hover:translate-y-0 transition-transform duration-200">
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
@@ -141,7 +133,7 @@ function BentoProjectCard({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 text-slate-900 text-[11px] font-bold shadow-lg hover:bg-white transition-transform hover:scale-105"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-slate-900 text-[11px] font-bold shadow-lg hover:bg-white transition-transform hover:scale-105"
                 >
                   <Github className="h-3 w-3" />
                   <span>Code</span>
@@ -150,12 +142,11 @@ function BentoProjectCard({
             </div>
           </div>
 
-          {/* Floating Category / Featured Badge */}
           <div className="absolute top-3 left-3 z-20">
             {isPersonal ? (
               <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold text-white shadow-md backdrop-blur-md"
-                style={{ backgroundColor: `${primaryColor}e6` }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold text-white shadow-md"
+                style={{ backgroundColor: primaryColor }}
               >
                 {isAI ? (
                   <Sparkles className="h-3 w-3" />
@@ -165,7 +156,7 @@ function BentoProjectCard({
                 <span>{project.badge || "Personal"}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 backdrop-blur-md shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 shadow-xs">
                 <Building className="h-3 w-3 text-primary" />
                 <span>{isFeaturedBento ? "Featured Production" : "Noxlay Cyber Tech"}</span>
               </span>
@@ -198,7 +189,6 @@ function BentoProjectCard({
         </div>
 
         <div className="space-y-4 pt-1">
-          {/* Clean Tech Pills + Overflow Counter */}
           <div className="flex flex-wrap gap-1.5">
             {visibleTags.map((tag) => (
               <span
@@ -215,7 +205,6 @@ function BentoProjectCard({
             )}
           </div>
 
-          {/* Persistent Footer Links (Accessible on Mobile & Desktop) */}
           <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80">
             <div className="flex items-center gap-4">
               {project.liveUrl && (
@@ -246,7 +235,7 @@ function BentoProjectCard({
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -260,16 +249,13 @@ export function ProjectsSection() {
   const workflowIcons = [PenTool, Database, Server, Layout, Rocket];
 
   return (
-    <section id="projects" className="py-20 px-4 sm:px-6 lg:px-8 w-full max-w-full overflow-hidden">
+    <section
+      id="projects"
+      className="contain-section py-20 px-4 sm:px-6 lg:px-8 w-full max-w-full overflow-hidden"
+    >
       <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-2xl mx-auto mb-14"
-        >
+        {/* Section Header — 100% Instantly Visible */}
+        <div className="text-center max-w-2xl mx-auto mb-14">
           <span
             className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10"
             style={{ color: currentColorTheme.primary }}
@@ -287,11 +273,10 @@ export function ProjectsSection() {
             style={{ backgroundColor: currentColorTheme.primary }}
           />
 
-          {/* Filter Pills */}
           <div className="flex items-center justify-center gap-2 mt-8 flex-wrap">
             <button
               onClick={() => setFilter("all")}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 filter === "all"
                   ? "text-white shadow-xs"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -302,7 +287,7 @@ export function ProjectsSection() {
             </button>
             <button
               onClick={() => setFilter("company")}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 filter === "company"
                   ? "text-white shadow-xs"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -313,7 +298,7 @@ export function ProjectsSection() {
             </button>
             <button
               onClick={() => setFilter("personal")}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 filter === "personal"
                   ? "text-white shadow-xs"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -324,7 +309,7 @@ export function ProjectsSection() {
             </button>
             <button
               onClick={() => setFilter("tool")}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 filter === "tool"
                   ? "text-white shadow-xs"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -334,9 +319,9 @@ export function ProjectsSection() {
               Utility Tools ({utilityToolsData.length})
             </button>
           </div>
-        </motion.div>
+        </div>
 
-        {/* 1. Noxlay Cyber Tech Production Projects (Bento Grid Desktop + Snap Carousel Mobile) */}
+        {/* 1. Noxlay Cyber Tech Production Projects */}
         {(filter === "all" || filter === "company") && (
           <div className="mb-16">
             <div className="flex items-center justify-between mb-6 gap-2">
@@ -356,7 +341,6 @@ export function ProjectsSection() {
                 <BentoProjectCard
                   key={project.id}
                   project={project}
-                  idx={idx}
                   isFeaturedBento={idx === 0}
                   primaryColor={currentColorTheme.primary}
                 />
@@ -365,7 +349,7 @@ export function ProjectsSection() {
           </div>
         )}
 
-        {/* 2. Personal & AI Projects (Bento Grid Desktop + Snap Carousel Mobile) */}
+        {/* 2. Personal & AI Projects */}
         {(filter === "all" || filter === "personal") && (
           <div className="mb-16">
             <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
@@ -390,7 +374,6 @@ export function ProjectsSection() {
                 <BentoProjectCard
                   key={project.id}
                   project={project}
-                  idx={idx}
                   isFeaturedBento={idx === 0}
                   primaryColor={currentColorTheme.primary}
                 />
@@ -415,14 +398,10 @@ export function ProjectsSection() {
             </div>
 
             <div className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory gap-4 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {utilityToolsData.map((tool, idx) => (
-                <motion.div
+              {utilityToolsData.map((tool) => (
+                <div
                   key={tool.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-[76vw] sm:w-auto shrink-0 snap-center p-6 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between space-y-4 hover:-translate-y-1"
+                  className="w-[76vw] sm:w-auto shrink-0 snap-center p-6 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-4 md:hover:-translate-y-1"
                 >
                   <div>
                     <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 mb-3">
@@ -445,20 +424,14 @@ export function ProjectsSection() {
                     <span>Open Tool</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </a>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
         )}
 
         {/* 4. Engineering Workflow ("How I Build") */}
-        <motion.div
-          initial={{ opacity: 0, y: 35 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="p-8 sm:p-10 rounded-3xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80"
-        >
+        <div className="p-8 sm:p-10 rounded-3xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80">
           <div className="text-center max-w-xl mx-auto mb-10">
             <span
               className="text-xs font-bold uppercase tracking-wider text-primary"
@@ -501,7 +474,7 @@ export function ProjectsSection() {
               );
             })}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

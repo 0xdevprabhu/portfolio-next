@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Github,
   ExternalLink,
@@ -12,41 +12,8 @@ import {
   GitBranch,
   Star,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { useTheme } from "../theme/ThemeProvider";
-
-interface ContributionDay {
-  date: string;
-  count: number;
-  level: 0 | 1 | 2 | 3 | 4;
-}
-
-interface GitHubRepoSummary {
-  name: string;
-  description: string | null;
-  url: string;
-  language: string | null;
-  stars: number;
-  updatedAt: string;
-}
-
-interface GitHubResponse {
-  username: string;
-  selectedYear: string;
-  availableYears: string[];
-  totalContributions: number;
-  contributions: ContributionDay[];
-  stats: {
-    activeDays: number;
-    longestStreak: number;
-    currentStreak: number;
-    maxDay: ContributionDay | null;
-    publicRepos: number;
-    followers: number;
-  };
-  recentRepos: GitHubRepoSummary[];
-  source: string;
-}
+import type { ContributionDay, GitHubActivityData } from "@/lib/github";
 
 const MONTH_NAMES = [
   "Jan",
@@ -84,22 +51,40 @@ function formatRelativeTime(isoDate: string) {
   return `${months}mo ago`;
 }
 
-export function GitHubActivityCard() {
+interface GitHubActivityCardProps {
+  initialData?: GitHubActivityData;
+}
+
+export function GitHubActivityCard({ initialData }: GitHubActivityCardProps) {
   const { currentColorTheme } = useTheme();
   const [selectedYear, setSelectedYear] = useState<string>("last");
   const [colorMode, setColorMode] = useState<"theme" | "github">("github");
-  const [data, setData] = useState<GitHubResponse | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [data, setData] = useState<GitHubActivityData | null>(initialData ?? null);
+  const [isLoading, setIsLoading] = useState<boolean>(!initialData);
   const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
 
+  // Cache fetched year payloads in memory so toggling years is instantaneous
+  const yearCacheRef = useRef<Record<string, GitHubActivityData>>(
+    initialData ? { [initialData.selectedYear || "last"]: initialData } : {}
+  );
+
   useEffect(() => {
+    const cached = yearCacheRef.current[selectedYear];
+    if (cached) {
+      setData(cached);
+      setIsLoading(false);
+      setHoveredDay(null);
+      return;
+    }
+
     let isMounted = true;
     setIsLoading(true);
 
     fetch(`/api/github?year=${encodeURIComponent(selectedYear)}`)
       .then((res) => res.json())
-      .then((json: GitHubResponse) => {
+      .then((json: GitHubActivityData) => {
         if (isMounted && Array.isArray(json.contributions)) {
+          yearCacheRef.current[selectedYear] = json;
           setData(json);
           setHoveredDay(null);
         }
@@ -117,17 +102,21 @@ export function GitHubActivityCard() {
   }, [selectedYear]);
 
   // Group contributions into Sun-Sat week columns + compute month label positions
-  const { weeks, monthLabels } = useMemo(() => {
+  const { weeks, monthLabels, dayByDate } = useMemo(() => {
     const days = data?.contributions ?? [];
     if (days.length === 0) {
       return {
         weeks: [] as (ContributionDay | null)[][],
         monthLabels: [] as { label: string; colIndex: number }[],
+        dayByDate: new Map<string, ContributionDay>(),
       };
     }
 
+    const map = new Map<string, ContributionDay>();
+    for (const d of days) map.set(d.date, d);
+
     const firstDate = new Date(`${days[0].date}T00:00:00Z`);
-    const leadingEmpty = firstDate.getUTCDay(); // 0 = Sunday
+    const leadingEmpty = firstDate.getUTCDay();
 
     const padded: (ContributionDay | null)[] = [
       ...Array.from({ length: leadingEmpty }, () => null),
@@ -149,15 +138,14 @@ export function GitHubActivityCard() {
       if (!firstValidDay) return;
       const monthIdx = parseInt(firstValidDay.date.split("-")[1], 10) - 1;
       if (monthIdx !== lastMonth) {
-        // Avoid overlapping labels on adjacent first columns
         if (labels.length === 0 || colIndex - labels[labels.length - 1].colIndex >= 3) {
           labels.push({ label: MONTH_NAMES[monthIdx], colIndex });
         }
-        lastMonth = monthIdx; 
+        lastMonth = monthIdx;
       }
     });
 
-    return { weeks: groupedWeeks, monthLabels: labels };
+    return { weeks: groupedWeeks, monthLabels: labels, dayByDate: map };
   }, [data]);
 
   const getCellStyle = (level: 0 | 1 | 2 | 3 | 4): React.CSSProperties => {
@@ -178,7 +166,6 @@ export function GitHubActivityCard() {
       return {
         backgroundColor: palette[level],
         border: "1px solid rgba(255,255,255,0.06)",
-        boxShadow: level >= 3 ? `0 0 8px ${palette[level]}55` : undefined,
       };
     }
 
@@ -192,28 +179,33 @@ export function GitHubActivityCard() {
     return {
       backgroundColor: themeAlphas[level],
       border: "1px solid rgba(255,255,255,0.08)",
-      boxShadow:
-        level >= 3 ? `0 0 10px ${currentColorTheme.primary}66` : undefined,
     };
+  };
+
+  // Single delegated event handler across the 371-cell heatmap (eliminates 371 closures & button nodes)
+  const handleGridPointer = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-date]");
+    if (!target) return;
+    const date = target.dataset.date;
+    if (!date) return;
+    const found = dayByDate.get(date);
+    if (found && found.date !== hoveredDay?.date) {
+      setHoveredDay(found);
+    }
   };
 
   const yearOptions = data?.availableYears ?? ["last", "2026", "2025"];
   const activeInspect = hoveredDay || data?.stats.maxDay || null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 35 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-      className="relative p-4 sm:p-8 rounded-3xl bg-slate-950 border border-slate-800/90 text-white shadow-2xl w-full max-w-full overflow-hidden"
-    >
-      {/* Subtle Ambient Glow */}
+    <div className="relative p-4 sm:p-8 rounded-3xl bg-slate-950 border border-slate-800/90 text-white shadow-2xl w-full max-w-full overflow-hidden">
+      {/* Zero-blur CSS Radial Ambient Glow */}
       <div
-        className="absolute -top-24 -right-24 w-64 h-64 rounded-full blur-[110px] pointer-events-none opacity-20"
+        className="absolute -top-24 -right-24 w-64 h-64 rounded-full pointer-events-none opacity-20"
         style={{
-          backgroundColor:
-            colorMode === "github" ? "#26a641" : currentColorTheme.primary,
+          background: `radial-gradient(circle, ${
+            colorMode === "github" ? "#26a641" : currentColorTheme.primary
+          } 0%, transparent 70%)`,
         }}
       />
 
@@ -273,9 +265,7 @@ export function GitHubActivityCard() {
           </div>
         </div>
 
-        {/* Right Controls: Palette Switcher + Year Pills + Profile Button */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Palette Mode Switch */}
           <button
             type="button"
             onClick={() =>
@@ -294,7 +284,6 @@ export function GitHubActivityCard() {
             <span>{colorMode === "github" ? "GitHub Green" : "Theme Glow"}</span>
           </button>
 
-          {/* Year Filter Pills */}
           <div className="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
             {yearOptions.map((yr) => {
               const isActive = selectedYear === yr;
@@ -303,7 +292,7 @@ export function GitHubActivityCard() {
                   key={yr}
                   type="button"
                   onClick={() => setSelectedYear(yr)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
                     isActive
                       ? "text-white shadow-sm"
                       : "text-slate-400 hover:text-white"
@@ -388,20 +377,12 @@ export function GitHubActivityCard() {
         </div>
       </div>
 
-      {/* Authentic 53-Week × 7-Day Contribution Calendar */}
+      {/* Authentic 53-Week × 7-Day Contribution Calendar (Event-Delegated Lightweight DOM) */}
       <div className="relative z-10 p-4 rounded-2xl bg-[#0d1117] border border-slate-800/90 w-full max-w-full overflow-hidden">
         <div className="w-full max-w-full overflow-x-auto pb-2">
           {isLoading ? (
-            <div className="min-w-[680px] space-y-2 py-2 animate-pulse">
-              <div className="h-3 w-full bg-slate-800/60 rounded" />
-              <div className="grid grid-flow-col grid-rows-7 gap-1">
-                {Array.from({ length: 371 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="h-[11px] w-[11px] rounded-[2px] bg-slate-800/80"
-                  />
-                ))}
-              </div>
+            <div className="min-w-[680px] h-[118px] rounded-xl bg-slate-900/60 flex items-center justify-center text-xs font-mono text-slate-500 animate-pulse">
+              Loading {selectedYear} contributions...
             </div>
           ) : weeks.length === 0 ? (
             <div className="py-8 text-center text-xs text-slate-400">
@@ -418,7 +399,6 @@ export function GitHubActivityCard() {
             </div>
           ) : (
             <div className="min-w-[690px] inline-block">
-              {/* Month Axis Labels */}
               <div className="flex items-center mb-1.5 pl-8 relative h-4 text-[10px] font-medium text-slate-400">
                 {monthLabels.map((m) => (
                   <span
@@ -431,7 +411,6 @@ export function GitHubActivityCard() {
                 ))}
               </div>
 
-              {/* Weekday Labels + 7-Row Grid */}
               <div className="flex items-start gap-2">
                 <div className="flex flex-col justify-between h-[94px] text-[10px] font-medium text-slate-500 pt-[13px] pb-[13px] w-6 shrink-0 select-none">
                   <span>Mon</span>
@@ -439,24 +418,23 @@ export function GitHubActivityCard() {
                   <span>Fri</span>
                 </div>
 
-                <div className="flex gap-[3px]">
+                <div
+                  className="flex gap-[3px]"
+                  onMouseOver={handleGridPointer}
+                  onMouseLeave={() => setHoveredDay(null)}
+                  onClick={handleGridPointer}
+                >
                   {weeks.map((week, wIdx) => (
                     <div key={wIdx} className="flex flex-col gap-[3px]">
                       {week.map((day, dIdx) =>
                         day ? (
-                          <button
+                          <div
                             key={day.date}
-                            type="button"
-                            onMouseEnter={() => setHoveredDay(day)}
-                            onMouseLeave={() => setHoveredDay(null)}
-                            onClick={() => setHoveredDay(day)}
-                            aria-label={`${day.count} contributions on ${formatDateReadable(
-                              day.date
-                            )}`}
+                            data-date={day.date}
                             title={`${day.count} ${
                               day.count === 1 ? "contribution" : "contributions"
                             } on ${formatDateReadable(day.date)}`}
-                            className="h-[11px] w-[11px] rounded-[2.5px] transition-all duration-150 hover:scale-125 focus:outline-none focus:ring-1 focus:ring-white/60"
+                            className="h-[11px] w-[11px] rounded-[2.5px] cursor-pointer hover:ring-1 hover:ring-white/60"
                             style={getCellStyle(day.level)}
                           />
                         ) : (
@@ -541,7 +519,7 @@ export function GitHubActivityCard() {
                 href={repo.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group p-3.5 rounded-2xl bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between gap-2"
+                className="group p-3.5 rounded-2xl bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between gap-2"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -585,7 +563,6 @@ export function GitHubActivityCard() {
           </div>
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }
-

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronRight, Home, MapPin } from "lucide-react";
 import { useTheme } from "../theme/ThemeProvider";
+import { subscribeActiveSection } from "@/lib/scrollSpy";
 
 const sectionLabels: Record<string, string> = {
   home: "Home",
@@ -20,32 +21,25 @@ export function BreadcrumbNav() {
   const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = [
-        "home",
-        "about",
-        "skills",
-        "experience",
-        "projects",
-        "certifications",
-        "contact",
-      ];
+    // Only subscribe on desktop/tablet viewports since breadcrumbs are hidden on mobile
+    const mq = window.matchMedia("(min-width: 768px)");
+    let unsub: (() => void) | null = null;
 
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 250 && rect.bottom >= 250) {
-            setActiveSection(section);
-            break;
-          }
-        }
+    const syncSub = () => {
+      if (mq.matches && !unsub) {
+        unsub = subscribeActiveSection(setActiveSection);
+      } else if (!mq.matches && unsub) {
+        unsub();
+        unsub = null;
       }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    syncSub();
+    mq.addEventListener("change", syncSub);
+    return () => {
+      mq.removeEventListener("change", syncSub);
+      if (unsub) unsub();
+    };
   }, []);
 
   return (
@@ -121,4 +115,3 @@ export function BreadcrumbNav() {
     </nav>
   );
 }
-

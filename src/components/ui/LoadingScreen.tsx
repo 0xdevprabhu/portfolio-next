@@ -3,6 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { profileData } from "@/data/profile";
+import { projectsData } from "@/data/projects";
+import { certificatesData } from "@/data/certificates";
+import { skillCategories } from "@/data/skills";
 
 interface LoadingScreenProps {
   minDuration?: number;
@@ -11,6 +15,7 @@ interface LoadingScreenProps {
 type IntroPhase = "wordmark" | "merging" | "avatar";
 
 const HANDLE_REST = ["x", "d", "e", "v", "p", "r", "a", "b", "h", "u"];
+const SESSION_KEY = "prabhu_intro_seen";
 
 interface TechBubble {
   id: string;
@@ -29,11 +34,11 @@ const TECH_BUBBLES: TechBubble[] = [
     id: "php",
     label: "PHP",
     angleDeg: -90,
-    distance: 132,
-    size: 44,
-    duration: 2.1,
+    distance: 128,
+    size: 42,
+    duration: 2.0,
     delay: 0.0,
-    tint: "border-indigo-400/40 bg-indigo-500/10 dark:bg-indigo-500/15",
+    tint: "border-indigo-400/45 bg-indigo-50 dark:bg-indigo-950/90",
     renderIcon: () => (
       <svg viewBox="0 0 32 32" className="w-6 h-6" aria-hidden="true">
         <ellipse cx="16" cy="16" rx="14" ry="8.5" fill="#777BB4" />
@@ -54,12 +59,12 @@ const TECH_BUBBLES: TechBubble[] = [
   {
     id: "firebase",
     label: "Firebase",
-    angleDeg: -50,
-    distance: 142,
-    size: 42,
-    duration: 2.25,
-    delay: 0.12,
-    tint: "border-amber-400/45 bg-amber-500/10 dark:bg-amber-500/15",
+    angleDeg: -45,
+    distance: 136,
+    size: 40,
+    duration: 2.1,
+    delay: 0.14,
+    tint: "border-amber-400/45 bg-amber-50 dark:bg-amber-950/90",
     renderIcon: () => (
       <svg viewBox="0 0 32 32" className="w-5 h-5" aria-hidden="true">
         <path
@@ -71,23 +76,18 @@ const TECH_BUBBLES: TechBubble[] = [
           fill="#FFCA28"
           opacity="0.9"
         />
-        <path
-          d="M16 28.4l8.5-4.9-2.8-11.6L16 28.4z"
-          fill="#F57C00"
-          opacity="0.7"
-        />
       </svg>
     ),
   },
   {
     id: "html5",
     label: "HTML5",
-    angleDeg: -14,
-    distance: 136,
-    size: 42,
-    duration: 2.05,
-    delay: 0.24,
-    tint: "border-orange-400/45 bg-orange-500/10 dark:bg-orange-500/15",
+    angleDeg: 0,
+    distance: 132,
+    size: 40,
+    duration: 1.95,
+    delay: 0.28,
+    tint: "border-orange-400/45 bg-orange-50 dark:bg-orange-950/90",
     renderIcon: () => (
       <svg viewBox="0 0 32 32" className="w-5 h-5" aria-hidden="true">
         <path d="M5 4l2 22 9 2.5 9-2.5 2-22H5z" fill="#E34F26" />
@@ -102,12 +102,12 @@ const TECH_BUBBLES: TechBubble[] = [
   {
     id: "css3",
     label: "CSS3",
-    angleDeg: 24,
-    distance: 138,
-    size: 42,
-    duration: 2.2,
-    delay: 0.36,
-    tint: "border-sky-400/45 bg-sky-500/10 dark:bg-sky-500/15",
+    angleDeg: 45,
+    distance: 134,
+    size: 40,
+    duration: 2.1,
+    delay: 0.42,
+    tint: "border-sky-400/45 bg-sky-50 dark:bg-sky-950/90",
     renderIcon: () => (
       <svg viewBox="0 0 32 32" className="w-5 h-5" aria-hidden="true">
         <path d="M5 4l2 22 9 2.5 9-2.5 2-22H5z" fill="#1572B6" />
@@ -122,31 +122,19 @@ const TECH_BUBBLES: TechBubble[] = [
   {
     id: "react",
     label: "React",
-    angleDeg: 62,
-    distance: 130,
-    size: 44,
-    duration: 2.15,
-    delay: 0.48,
-    tint: "border-cyan-400/45 bg-cyan-500/10 dark:bg-cyan-500/15",
+    angleDeg: 90,
+    distance: 128,
+    size: 42,
+    duration: 2.05,
+    delay: 0.56,
+    tint: "border-cyan-400/45 bg-cyan-50 dark:bg-cyan-950/90",
     renderIcon: () => (
       <svg viewBox="0 0 32 32" className="w-6 h-6" aria-hidden="true">
         <circle cx="16" cy="16" r="2.4" fill="#00D8FF" />
         <g stroke="#00D8FF" strokeWidth="1.5" fill="none">
           <ellipse cx="16" cy="16" rx="11.5" ry="4.6" />
-          <ellipse
-            cx="16"
-            cy="16"
-            rx="11.5"
-            ry="4.6"
-            transform="rotate(60 16 16)"
-          />
-          <ellipse
-            cx="16"
-            cy="16"
-            rx="11.5"
-            ry="4.6"
-            transform="rotate(120 16 16)"
-          />
+          <ellipse cx="16" cy="16" rx="11.5" ry="4.6" transform="rotate(60 16 16)" />
+          <ellipse cx="16" cy="16" rx="11.5" ry="4.6" transform="rotate(120 16 16)" />
         </g>
       </svg>
     ),
@@ -154,20 +142,15 @@ const TECH_BUBBLES: TechBubble[] = [
   {
     id: "nextjs",
     label: "Next.js",
-    angleDeg: 102,
-    distance: 135,
+    angleDeg: 135,
+    distance: 132,
     size: 40,
-    duration: 2.1,
-    delay: 0.6,
-    tint: "border-slate-400/45 bg-slate-500/10 dark:bg-slate-400/15",
+    duration: 2.0,
+    delay: 0.7,
+    tint: "border-slate-400/45 bg-slate-100 dark:bg-slate-800",
     renderIcon: () => (
       <svg viewBox="0 0 32 32" className="w-5 h-5" aria-hidden="true">
-        <circle
-          cx="16"
-          cy="16"
-          r="12"
-          className="fill-slate-900 dark:fill-white"
-        />
+        <circle cx="16" cy="16" r="12" className="fill-slate-900 dark:fill-white" />
         <path
           d="M11.5 21V11l10.2 12.6M20.5 11v7.2"
           className="stroke-white dark:stroke-slate-900"
@@ -182,12 +165,12 @@ const TECH_BUBBLES: TechBubble[] = [
   {
     id: "js",
     label: "JavaScript",
-    angleDeg: 140,
-    distance: 140,
+    angleDeg: 180,
+    distance: 132,
     size: 40,
-    duration: 2.25,
-    delay: 0.72,
-    tint: "border-yellow-400/50 bg-yellow-400/15",
+    duration: 2.15,
+    delay: 0.84,
+    tint: "border-yellow-400/50 bg-yellow-50 dark:bg-yellow-950/90",
     renderIcon: () => (
       <svg viewBox="0 0 32 32" className="w-5 h-5" aria-hidden="true">
         <rect x="4" y="4" width="24" height="24" rx="4" fill="#F7DF1E" />
@@ -208,138 +191,136 @@ const TECH_BUBBLES: TechBubble[] = [
   {
     id: "mysql",
     label: "MySQL",
-    angleDeg: 178,
-    distance: 134,
-    size: 42,
-    duration: 2.05,
-    delay: 0.84,
-    tint: "border-blue-400/45 bg-blue-500/10 dark:bg-blue-500/15",
+    angleDeg: -135,
+    distance: 130,
+    size: 40,
+    duration: 2.0,
+    delay: 0.98,
+    tint: "border-blue-400/45 bg-blue-50 dark:bg-blue-950/90",
     renderIcon: () => (
       <svg viewBox="0 0 32 32" className="w-5 h-5" aria-hidden="true">
         <ellipse cx="16" cy="9.5" rx="9" ry="3.8" fill="#00758F" />
-        <path
-          d="M7 9.5v13c0 2.1 4 3.8 9 3.8s9-1.7 9-3.8v-13"
-          fill="none"
-          stroke="#00758F"
-          strokeWidth="2"
-        />
-        <path
-          d="M7 16c0 2.1 4 3.8 9 3.8s9-1.7 9-3.8"
-          fill="none"
-          stroke="#F29111"
-          strokeWidth="2"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: "tailwind",
-    label: "Tailwind",
-    angleDeg: -146,
-    distance: 140,
-    size: 40,
-    duration: 2.2,
-    delay: 0.96,
-    tint: "border-teal-400/45 bg-teal-500/10 dark:bg-teal-500/15",
-    renderIcon: () => (
-      <svg viewBox="0 0 32 32" className="w-5 h-5" aria-hidden="true">
-        <path
-          d="M16 9c-3.7 0-6 1.9-7 5.6 1.4-1.9 3-2.6 4.9-2.1 1.1.3 1.8 1.1 2.7 2 1.4 1.4 3 3 6.4 3 3.7 0 6-1.9 7-5.6-1.4 1.9-3 2.6-4.9 2.1-1.1-.3-1.8-1.1-2.7-2-1.4-1.4-3-3-6.4-3zM9 17.4c-3.7 0-6 1.9-7 5.6 1.4-1.9 3-2.6 4.9-2.1 1.1.3 1.8 1.1 2.7 2 1.4 1.4 3 3 6.4 3 3.7 0 6-1.9 7-5.6-1.4 1.9-3 2.6-4.9 2.1-1.1-.3-1.8-1.1-2.7-2-1.4-1.4-3-3-6.4-3z"
-          fill="#38BDF8"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: "gemini",
-    label: "AI / Gemini",
-    angleDeg: -116,
-    distance: 128,
-    size: 38,
-    duration: 2.1,
-    delay: 1.08,
-    tint: "border-violet-400/45 bg-violet-500/10 dark:bg-violet-500/15",
-    renderIcon: () => (
-      <svg viewBox="0 0 32 32" className="w-5 h-5" aria-hidden="true">
-        <path
-          d="M16 4c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12 6.5-1 11-5.5 12-12z"
-          fill="#8B5CF6"
-        />
+        <path d="M7 9.5v13c0 2.1 4 3.8 9 3.8s9-1.7 9-3.8v-13" fill="none" stroke="#00758F" strokeWidth="2" />
+        <path d="M7 16c0 2.1 4 3.8 9 3.8s9-1.7 9-3.8" fill="none" stroke="#F29111" strokeWidth="2" />
       </svg>
     ),
   },
 ];
 
-export function LoadingScreen({ minDuration = 2250 }: LoadingScreenProps) {
+function buildCriticalAssetList(): string[] {
+  const urls = new Set<string>();
+  urls.add(profileData.avatar);
+  skillCategories.forEach((cat) => {
+    cat.skills.forEach((skill) => urls.add(skill.icon));
+  });
+  projectsData.forEach((proj) => urls.add(proj.image));
+  certificatesData.forEach((cert) => urls.add(cert.thumbnailUrl));
+  return Array.from(urls);
+}
+
+function preloadAndDecodeImage(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") {
+      resolve();
+      return;
+    }
+    const img = new window.Image();
+    img.decoding = "async";
+    const done = () => resolve();
+    img.onload = () => {
+      if (typeof img.decode === "function") {
+        img.decode().then(done, done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = src;
+  });
+}
+
+export function LoadingScreen({ minDuration = 1700 }: LoadingScreenProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [isExiting, setIsExiting] = useState(false);
   const [phase, setPhase] = useState<IntroPhase>("wordmark");
   const [isSlowWaiting, setIsSlowWaiting] = useState(false);
 
   useEffect(() => {
+    // Skip intro cleanly if already seen in this browser session
+    let alreadySeen = false;
+    try {
+      alreadySeen = sessionStorage.getItem(SESSION_KEY) === "1";
+    } catch {}
+
+    if (alreadySeen) {
+      document.documentElement.dataset.introSeen = "1";
+      setIsVisible(false);
+      return;
+    }
+
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    let isWindowLoaded =
-      typeof document !== "undefined" && document.readyState === "complete";
+    let assetsReady = false;
     let minElapsed = false;
     let hasExited = false;
 
     const triggerExit = () => {
       if (hasExited) return;
       hasExited = true;
+      try {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {}
       setIsExiting(true);
       setTimeout(() => {
+        document.documentElement.dataset.introSeen = "1";
         setIsVisible(false);
         document.body.style.overflow = originalOverflow;
-      }, 280);
+      }, 220);
     };
 
-    const handleWindowLoad = () => {
-      isWindowLoaded = true;
+    // Actively preload & GPU-decode all portfolio images while the intro plays
+    const assetUrls = buildCriticalAssetList();
+    const preloadPromise = Promise.allSettled(
+      assetUrls.map((url) => preloadAndDecodeImage(url))
+    );
+    const maxPreloadCap = new Promise<void>((resolve) =>
+      setTimeout(resolve, 3200)
+    );
+
+    Promise.race([preloadPromise, maxPreloadCap]).then(() => {
+      assetsReady = true;
       if (minElapsed) {
         triggerExit();
       }
-    };
+    });
 
-    if (!isWindowLoaded && typeof window !== "undefined") {
-      window.addEventListener("load", handleWindowLoad);
-    }
-
-    // Stage 1 -> Stage 2: Letters converge & merge into "0" -> morphs to "O"
     const mergeTimer = setTimeout(() => {
       setPhase("merging");
-    }, 520);
+    }, 440);
 
-    // Stage 2 -> Stage 3: Circular photo reveals inside "O" + tech bubbles burst from behind
     const avatarTimer = setTimeout(() => {
       setPhase("avatar");
-    }, 980);
+    }, 840);
 
-    // Minimum choreography completion (~2.25s + 280ms exit ≈ 2.5s total)
     const minTimer = setTimeout(() => {
       minElapsed = true;
-      if (isWindowLoaded) {
+      if (assetsReady) {
         triggerExit();
       } else {
-        // Keep looping pulse + tech stack bubbles continuously while network finishes
         setIsSlowWaiting(true);
       }
     }, minDuration);
 
-    // Safety ceiling so a stalled third-party request never locks the user out
     const safetyTimer = setTimeout(() => {
       triggerExit();
-    }, 14000);
+    }, 5500);
 
     return () => {
       clearTimeout(mergeTimer);
       clearTimeout(avatarTimer);
       clearTimeout(minTimer);
       clearTimeout(safetyTimer);
-      if (typeof window !== "undefined") {
-        window.removeEventListener("load", handleWindowLoad);
-      }
       document.body.style.overflow = originalOverflow;
     };
   }, [minDuration]);
@@ -351,15 +332,16 @@ export function LoadingScreen({ minDuration = 2250 }: LoadingScreenProps) {
 
   return (
     <div
+      id="portfolio-loading-screen"
       aria-label="Loading portfolio"
       role="status"
-      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center px-4 select-none overflow-hidden bg-slate-50 dark:bg-[#030712] transition-all duration-300 ease-out ${
-        isExiting ? "opacity-0 scale-[1.03] pointer-events-none" : "opacity-100 scale-100"
+      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center px-4 select-none overflow-hidden bg-slate-50 dark:bg-[#030712] transition-opacity duration-200 ease-out ${
+        isExiting ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      {/* Subtle Ambient Theme Glow */}
+      {/* Zero-blur CSS Radial Ambient Glow */}
       <div
-        className="absolute w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] rounded-full blur-3xl opacity-20 dark:opacity-25 pointer-events-none"
+        className="absolute w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] rounded-full opacity-25 dark:opacity-30 pointer-events-none"
         style={{
           background:
             "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
@@ -374,15 +356,14 @@ export function LoadingScreen({ minDuration = 2250 }: LoadingScreenProps) {
             className="absolute inset-0 flex items-center justify-center pointer-events-none z-10"
             aria-hidden="true"
           >
-            {/* Continuous Concentric Pulse Rings */}
-            {[0, 0.7, 1.4].map((ringDelay, idx) => (
+            {[0, 0.75].map((ringDelay, idx) => (
               <motion.span
                 key={`pulse-${idx}`}
-                className="absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-primary/50"
-                initial={{ scale: 0.9, opacity: 0.7 }}
-                animate={{ scale: 2.35, opacity: 0 }}
+                className="absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-primary/45 will-change-transform"
+                initial={{ scale: 0.9, opacity: 0.65 }}
+                animate={{ scale: 2.25, opacity: 0 }}
                 transition={{
-                  duration: 2.1,
+                  duration: 1.9,
                   delay: ringDelay,
                   repeat: Infinity,
                   ease: "easeOut",
@@ -390,7 +371,7 @@ export function LoadingScreen({ minDuration = 2250 }: LoadingScreenProps) {
               />
             ))}
 
-            {/* Continuous Tech Stack Bubbles Emerging From Behind Avatar */}
+            {/* GPU-composited Tech Stack Bubbles (no backdrop-blur for 120fps on low-end phones) */}
             {TECH_BUBBLES.map((bubble) => {
               const rad = (bubble.angleDeg * Math.PI) / 180;
               const tx = Math.cos(rad) * bubble.distance;
@@ -400,16 +381,16 @@ export function LoadingScreen({ minDuration = 2250 }: LoadingScreenProps) {
                 <motion.div
                   key={bubble.id}
                   title={bubble.label}
-                  className={`absolute flex items-center justify-center rounded-full border backdrop-blur-md shadow-md ${bubble.tint}`}
+                  className={`absolute flex items-center justify-center rounded-full border shadow-md will-change-transform ${bubble.tint}`}
                   style={{
                     width: bubble.size,
                     height: bubble.size,
                   }}
-                  initial={{ x: 0, y: 0, scale: 0.2, opacity: 0 }}
+                  initial={{ x: 0, y: 0, scale: 0.25, opacity: 0 }}
                   animate={{
-                    x: [0, tx * 0.68, tx],
-                    y: [0, ty * 0.68, ty],
-                    scale: [0.2, 1.06, 0.8],
+                    x: [0, tx * 0.7, tx],
+                    y: [0, ty * 0.7, ty],
+                    scale: [0.25, 1.05, 0.82],
                     opacity: [0, 1, 0],
                   }}
                   transition={{
@@ -427,59 +408,43 @@ export function LoadingScreen({ minDuration = 2250 }: LoadingScreenProps) {
           </div>
         )}
 
-        {/* Foreground Row: "0" + "xdevprabhu" -> merges to center "0" -> morphs to "O" circle -> avatar (z-20) */}
-        <div className="relative z-20 flex items-center justify-center">
-          {/* Leading "0" SVG that morphs smoothly into a circular "O" & hosts the avatar */}
+        {/* GPU-only Foreground Row: "0" + "xdevprabhu" -> translates smoothly to center -> avatar */}
+        <motion.div
+          initial={false}
+          animate={{ x: isCircle ? 0 : -86 }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-20 flex items-center justify-center will-change-transform"
+        >
+          {/* Fixed 120x120 Host Container (only transform scales — ZERO width/height layout thrashing) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.7 }}
+            initial={{ opacity: 0, scale: 0.28 }}
             animate={{
               opacity: 1,
-              scale: 1,
-              width: isCircle ? 120 : 30,
-              height: isCircle ? 120 : 44,
+              scale: isCircle ? 1 : 0.36,
             }}
             transition={{
-              opacity: { duration: 0.25 },
-              scale: { duration: 0.3 },
-              width: { duration: 0.46, ease: [0.22, 1, 0.36, 1] },
-              height: { duration: 0.46, ease: [0.22, 1, 0.36, 1] },
+              opacity: { duration: 0.22 },
+              scale: { duration: 0.44, ease: [0.22, 1, 0.36, 1] },
             }}
-            className="relative flex items-center justify-center shrink-0"
+            className="relative w-[120px] h-[120px] flex items-center justify-center shrink-0 will-change-transform"
           >
-            {/* Vector "0" morphing into circular "O" ring */}
             <svg
               viewBox="0 0 120 120"
               className="absolute inset-0 w-full h-full overflow-visible"
               aria-hidden="true"
             >
-              <motion.rect
+              <rect
+                x="4"
+                y="4"
+                width="112"
+                height="112"
+                rx="56"
                 fill="none"
                 stroke="currentColor"
-                className="text-primary"
-                initial={false}
-                animate={
-                  isCircle
-                    ? {
-                        x: 4,
-                        y: 4,
-                        width: 112,
-                        height: 112,
-                        rx: 56,
-                        strokeWidth: 4,
-                      }
-                    : {
-                        x: 16,
-                        y: 8,
-                        width: 88,
-                        height: 104,
-                        rx: 42,
-                        strokeWidth: 11,
-                      }
-                }
-                transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
+                strokeWidth={isCircle ? 4 : 9}
+                className="text-primary transition-[stroke-width] duration-300"
               />
-              {/* Zero inner diagonal indicator (fades out as "0" becomes "O") */}
-              <motion.line
+              <line
                 x1="40"
                 y1="82"
                 x2="80"
@@ -487,23 +452,21 @@ export function LoadingScreen({ minDuration = 2250 }: LoadingScreenProps) {
                 stroke="currentColor"
                 strokeWidth="7"
                 strokeLinecap="round"
-                className="text-primary"
-                initial={{ opacity: 0.85 }}
-                animate={{ opacity: isCircle ? 0 : 0.85 }}
-                transition={{ duration: 0.2 }}
+                className="text-primary transition-opacity duration-200"
+                style={{ opacity: isCircle ? 0 : 0.85 }}
               />
             </svg>
 
-            {/* Circular Profile Image inside the morphed "O" */}
+            {/* Circular Profile Image inside the "O" */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.35 }}
+              initial={{ opacity: 0, scale: 0.4 }}
               animate={
                 showAvatarAndBubbles
                   ? { opacity: 1, scale: 1 }
-                  : { opacity: 0, scale: 0.35 }
+                  : { opacity: 0, scale: 0.4 }
               }
-              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-[108px] h-[108px] rounded-full overflow-hidden bg-gradient-to-br from-primary/25 to-slate-900/40 shadow-[0_0_32px_var(--shadow-glow)]"
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-[108px] h-[108px] rounded-full overflow-hidden bg-slate-900/20 shadow-[0_0_28px_var(--shadow-glow)] will-change-transform"
             >
               <Image
                 src="/profile.webp"
@@ -516,76 +479,50 @@ export function LoadingScreen({ minDuration = 2250 }: LoadingScreenProps) {
             </motion.div>
           </motion.div>
 
-          {/* Remaining letters "xdevprabhu" in a single row -> converge & merge into "0" */}
+          {/* Remaining letters "xdevprabhu" positioned cleanly next to scaled "0" -> merge inward via transform */}
           <motion.div
-            initial={{ opacity: 1, width: "auto" }}
+            initial={{ opacity: 1, x: -32 }}
             animate={
               isCircle
-                ? { width: 0, opacity: 0 }
-                : { width: "auto", opacity: 1 }
+                ? { x: -95, opacity: 0, scale: 0.4 }
+                : { x: -32, opacity: 1, scale: 1 }
             }
             transition={{
-              width: { duration: 0.42, ease: [0.65, 0, 0.35, 1] },
-              opacity: { duration: 0.32, ease: "easeIn" },
+              duration: 0.36,
+              ease: [0.65, 0, 0.35, 1],
             }}
-            className="flex items-center overflow-hidden whitespace-nowrap"
+            className="absolute left-[118px] flex items-center whitespace-nowrap will-change-transform"
             aria-label="0xdevprabhu"
           >
-            <div className="flex items-center pl-0.5 font-mono font-extrabold tracking-tight text-[26px] sm:text-[34px] text-slate-900 dark:text-white leading-none">
+            <div className="flex items-center font-mono font-extrabold tracking-tight text-[26px] sm:text-[34px] text-slate-900 dark:text-white leading-none">
               {HANDLE_REST.map((char, idx) => (
                 <motion.span
                   key={idx}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={
                     isCircle
-                      ? {
-                          x: -(idx + 1) * 14,
-                          opacity: 0,
-                          scale: 0.35,
-                        }
-                      : {
-                          x: 0,
-                          y: 0,
-                          opacity: 1,
-                          scale: 1,
-                        }
+                      ? { x: -(idx + 1) * 12, opacity: 0, scale: 0.4 }
+                      : { x: 0, y: 0, opacity: 1, scale: 1 }
                   }
-                  transition={
-                    isCircle
-                      ? {
-                          duration: 0.36,
-                          delay: idx * 0.015,
-                          ease: [0.65, 0, 0.35, 1],
-                        }
-                      : {
-                          duration: 0.25,
-                          delay: idx * 0.025,
-                          ease: "easeOut",
-                        }
-                  }
-                  className={
-                    idx === 0
-                      ? "text-primary inline-block"
-                      : "inline-block"
-                  }
+                  transition={{
+                    duration: 0.28,
+                    delay: isCircle ? idx * 0.012 : idx * 0.02,
+                    ease: "easeOut",
+                  }}
+                  className={idx === 0 ? "text-primary inline-block" : "inline-block"}
                 >
                   {char}
                 </motion.span>
               ))}
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Subtle status text ONLY when waiting on a slow connection past 2.25s */}
       {isSlowWaiting && (
-        <motion.p
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-2 text-[11px] font-mono tracking-[0.22em] uppercase text-slate-500 dark:text-slate-400"
-        >
+        <p className="mt-2 text-[11px] font-mono tracking-[0.22em] uppercase text-slate-500 dark:text-slate-400">
           Syncing experience...
-        </motion.p>
+        </p>
       )}
     </div>
   );

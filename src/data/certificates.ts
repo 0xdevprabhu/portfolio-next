@@ -18,8 +18,8 @@ export const certificatesData: Certificate[] = [
     issuer: "Noxlay Cyber Tech",
     date: "Aug 2025 - Nov 2025",
     description: "Completed 3-month comprehensive Full Stack Development Internship with AI Integration. Built responsive web interfaces, architected PHP backend APIs, designed relational MySQL databases, and implemented AI module integrations.",
-    fileUrl: "/assets/certificates/full-stack-intern.png",
-    thumbnailUrl: "/assets/certificates/full-stack-intern.png",
+    fileUrl: "/assets/certificates/full-stack-intern.webp",
+    thumbnailUrl: "/assets/certificates/full-stack-intern.webp",
     category: "fullstack",
   },
   {
@@ -28,12 +28,12 @@ export const certificatesData: Certificate[] = [
     issuer: "Noxlay Cyber Tech",
     date: "May 2025 - Aug 2025",
     description: "Comprehensive 2-part certification in modern front-end web development (HTML5/CSS3/ES6+) and database-driven LAMP full-stack application engineering with PHP & MySQL.",
-    fileUrl: "/assets/certificates/certifications_page-0003.jpeg",
+    fileUrl: "/assets/certificates/certifications_page-0003.webp",
     fileUrls: [
-      "/assets/certificates/certifications_page-0003.jpeg",
-      "/assets/certificates/certifications_page-0002.jpeg",
+      "/assets/certificates/certifications_page-0003.webp",
+      "/assets/certificates/certifications_page-0002.webp",
     ],
-    thumbnailUrl: "/assets/certificates/certifications_page-0003.jpeg",
+    thumbnailUrl: "/assets/certificates/certifications_page-0003.webp",
     category: "fullstack",
   },
   {
@@ -42,8 +42,8 @@ export const certificatesData: Certificate[] = [
     issuer: "CADD Expert & PSN College of Engg.",
     date: "Apr 2024",
     description: "Intensive practical course focusing on React components, virtual DOM reconciliation, state management, hooks, and single-page application development.",
-    fileUrl: "/assets/certificates/certifications_page-0004 (1).webp",
-    thumbnailUrl: "/assets/certificates/certifications_page-0004 (1).webp",
+    fileUrl: "/assets/certificates/certifications_page-0004.webp",
+    thumbnailUrl: "/assets/certificates/certifications_page-0004.webp",
     category: "frontend",
   },
   {

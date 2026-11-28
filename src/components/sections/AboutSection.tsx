@@ -15,7 +15,6 @@ import {
   Eye,
   FileCode2,
 } from "lucide-react";
-import { motion } from "framer-motion";
 
 interface AboutSectionProps {
   onOpenResumePreview: () => void;
@@ -47,7 +46,7 @@ const FLOATING_TECH_TILES: FloatingTechTile[] = [
   },
   {
     name: "Laravel",
-    iconSrc: "/assets/images/laravel.png",
+    iconSrc: "/assets/images/laravel.webp",
     desktopPosClass: "sm:-top-4 sm:right-6 lg:right-4",
     tiltClass: "rotate-6",
   },
@@ -173,7 +172,7 @@ function TechAppBadge({
   return (
     <div
       title={tile.name}
-      className={`${sizeClass} rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-700/70 shadow-[0_14px_28px_-8px_rgba(15,23,42,0.18)] flex items-center justify-center p-2.5 backdrop-blur-md transition-transform duration-300 hover:scale-110 ${tile.tiltClass}`}
+      className={`${sizeClass} rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/70 shadow-[0_14px_28px_-8px_rgba(15,23,42,0.18)] flex items-center justify-center p-2.5 transition-transform duration-200 hover:scale-110 ${tile.tiltClass}`}
     >
       {tile.iconSrc ? (
         <Image
@@ -181,6 +180,8 @@ function TechAppBadge({
           alt={tile.name}
           width={32}
           height={32}
+          loading="eager"
+          decoding="async"
           className="w-7 h-7 sm:w-8 sm:h-8 object-contain"
         />
       ) : (
@@ -422,17 +423,21 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="relative py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f8faff] via-white to-[#f6f8ff] dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 w-full max-w-full overflow-hidden"
+      className="contain-section relative py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f8faff] via-white to-[#f6f8ff] dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 w-full max-w-full overflow-hidden"
     >
-      {/* Subtle Background Atmosphere & Decorative Dot Grid */}
+      {/* Zero-blur CSS Radial Atmosphere & Decorative Dot Grid */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div
-          className="absolute top-16 right-[6%] w-[380px] h-[380px] rounded-full blur-[110px] opacity-15 dark:opacity-20"
-          style={{ backgroundColor: currentColorTheme.accent }}
+          className="absolute top-16 right-[6%] w-[380px] h-[380px] rounded-full opacity-20"
+          style={{
+            background: `radial-gradient(circle, ${currentColorTheme.accent} 0%, transparent 70%)`,
+          }}
         />
         <div
-          className="absolute bottom-12 left-[4%] w-[320px] h-[320px] rounded-full blur-[110px] opacity-10 dark:opacity-15"
-          style={{ backgroundColor: currentColorTheme.primary }}
+          className="absolute bottom-12 left-[4%] w-[320px] h-[320px] rounded-full opacity-15"
+          style={{
+            background: `radial-gradient(circle, ${currentColorTheme.primary} 0%, transparent 70%)`,
+          }}
         />
         {/* Decorative top-right dotted grid accent */}
         <div className="hidden lg:grid grid-cols-5 gap-2 absolute top-14 right-12 opacity-30">
@@ -447,18 +452,12 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header: Pill + Dual-Tone Heading + Subtitle + Brush Stroke */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-2xl mx-auto mb-14 sm:mb-16"
-        >
+        {/* Section Header: 100% Instantly Visible */}
+        <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16">
           <div className="inline-flex items-center gap-3">
             <span className="hidden sm:block w-12 h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-slate-700" />
             <span
-              className="text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/70 shadow-xs"
+              className="text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/70 shadow-xs"
               style={{ color: currentColorTheme.primary }}
             >
               Who Am I?
@@ -495,18 +494,12 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
               strokeLinecap="round"
             />
           </svg>
-        </motion.div>
+        </div>
 
         {/* Main 2-Column Composition */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-12 items-center">
-          {/* LEFT COLUMN: Frosted White Story Card with Top Floating </> Badge */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 relative pt-4"
-          >
+          {/* LEFT COLUMN */}
+          <div className="lg:col-span-5 relative pt-4">
             {/* Floating Top-Left </> Medallion Badge */}
             <div className="absolute -top-2 left-6 z-20 flex items-center gap-2">
               <div
@@ -533,7 +526,7 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
               </svg>
             </div>
 
-            <div className="rounded-[2rem] bg-white/95 dark:bg-slate-900/90 border border-white dark:border-slate-800 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] backdrop-blur-xl p-6 sm:p-8 pt-11 space-y-5">
+            <div className="rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] p-6 sm:p-8 pt-11 space-y-5">
               <h3 className="text-2xl sm:text-[1.65rem] font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug">
                 Full Stack Developer &amp;{" "}
                 <span style={{ color: currentColorTheme.primary }}>Freelancer</span> in
@@ -637,16 +630,10 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* RIGHT COLUMN: Orbiting Tech Icons + Interactive Mac Code Window + 3D Studio Desk */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 relative w-full min-w-0 sm:pt-8 sm:pr-4"
-          >
+          <div className="lg:col-span-7 relative w-full min-w-0 sm:pt-8 sm:pr-4">
             {/* Mobile Compact Tech Icon Strip (< sm) */}
             <div className="flex sm:hidden items-center justify-center gap-2.5 mb-4 flex-wrap">
               {FLOATING_TECH_TILES.map((tile) => (
@@ -803,7 +790,7 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
 
             {/* 3D Desk Showcase Platform (Desktop & Tablet) */}
             <StudioDeskPedestal accentColor={currentColorTheme.accent} />
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
