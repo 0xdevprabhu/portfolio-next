@@ -533,34 +533,61 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                 Sivakasi
               </h3>
 
-              <div className="space-y-3.5 text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
                 <p>
                   Known online as{" "}
                   <strong className="font-semibold text-slate-900 dark:text-white">
                     Prabhu P (@0xdevprabhu)
                   </strong>
-                  , I am a dedicated{" "}
-                  <strong className="font-semibold text-slate-900 dark:text-white">
-                    Full Stack Developer &amp; Freelance Web Designer
-                  </strong>{" "}
-                  based in Sivakasi, Tamil Nadu, India. My journey in tech is driven by an
-                  insatiable curiosity to build reliable web applications through clean code,
-                  relational databases, and modern UI engineering.
+                  , I engineer reliable, fast web applications with clean code, normalized
+                  databases, and modern UI.
                 </p>
                 <p>
-                  Alongside engineering client platforms at{" "}
+                  At{" "}
                   <strong className="font-semibold text-slate-900 dark:text-white">
                     {profileData.company}
-                  </strong>
-                  , I also work as an active{" "}
+                  </strong>{" "}
+                  and as an independent{" "}
                   <strong className="font-semibold text-slate-900 dark:text-white">
                     freelancer in Sivakasi
-                  </strong>{" "}
-                  and remotely — building custom business websites, e-commerce stores, B2B
-                  estimation portals, and AI-powered web apps using the LAMP stack, Next.js,
-                  and React.
+                  </strong>
+                  , I deliver production software for local businesses and remote clients:
                 </p>
               </div>
+
+              {/* 3 High-Impact Scannable Proof Bullets */}
+              <ul className="space-y-2 pt-1">
+                {[
+                  {
+                    title: "Production LAMP Systems",
+                    detail: "PHP, MySQL & Laravel portals, e-commerce & B2B billing",
+                  },
+                  {
+                    title: "Next.js & AI Integrations",
+                    detail: "React interfaces, Gemini chatbots & Stockfish AI apps",
+                  },
+                  {
+                    title: "Sivakasi & Remote Freelance",
+                    detail: "End-to-end custom websites from architecture to deploy",
+                  },
+                ].map((item) => (
+                  <li
+                    key={item.title}
+                    className="flex items-start gap-2.5 text-xs sm:text-[13px] text-slate-600 dark:text-slate-300"
+                  >
+                    <span
+                      className="mt-1.5 w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: currentColorTheme.primary }}
+                    />
+                    <span>
+                      <strong className="font-semibold text-slate-900 dark:text-white">
+                        {item.title}:
+                      </strong>{" "}
+                      {item.detail}
+                    </span>
+                  </li>
+                ))}
+              </ul>
 
               {/* Clean Horizontal Contact Chips */}
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-2 gap-3">
@@ -727,14 +754,14 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                 </div>
 
                 {/* Quick Command Helper Bar */}
-                <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="text-slate-500 mr-1">Try:</span>
+                <div className="pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="text-slate-400 font-semibold mr-1">Try:</span>
                   {["help", "skills", "resume", "contact"].map((cmd) => (
                     <button
                       key={cmd}
                       type="button"
                       onClick={() => runCliCommand(cmd)}
-                      className="px-2 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-slate-700/70 transition-colors"
+                      className="px-2.5 py-1 rounded-md bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 font-semibold border border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.18)] transition-all hover:scale-105 active:scale-95"
                     >
                       {cmd}
                     </button>
