@@ -35,8 +35,6 @@ const metricsListeners = new Set<MetricsListener>();
 
 let isInitialized = false;
 let rafId: number | null = null;
-let intersectionObserver: IntersectionObserver | null = null;
-const sectionRatios = new Map<SectionId, number>();
 
 let scrollLock: { target: SectionId; targetTop: number; expiresAt: number } | null = null;
 
@@ -62,7 +60,7 @@ function notifySection(next: SectionId) {
 function evaluateActiveSection(scrollY: number) {
   if (scrollLock) {
     if (
-      Math.abs(scrollY - scrollLock.targetTop) <= 12 ||
+      Math.abs(scrollY - scrollLock.targetTop) <= 16 ||
       Date.now() > scrollLock.expiresAt
     ) {
       scrollLock = null;
@@ -71,7 +69,7 @@ function evaluateActiveSection(scrollY: number) {
     }
   }
 
-  if (scrollY < 60) {
+  if (scrollY < 80) {
     notifySection("home");
     return;
   }
@@ -83,19 +81,20 @@ function evaluateActiveSection(scrollY: number) {
     return;
   }
 
-  // Pick the section with highest visible ratio; fallback to last visible intersecting section
-  let bestId: SectionId | null = null;
-  let bestRatio = 0;
+  // Deterministic trigger line (~35% from top of viewport, cleanly below the fixed navbar)
+  const triggerY = Math.max(120, window.innerHeight * 0.35);
+  let activeId: SectionId = "home";
+
   for (const id of SECTION_IDS) {
-    const ratio = sectionRatios.get(id) ?? 0;
-    if (ratio > bestRatio) {
-      bestRatio = ratio;
-      bestId = id;
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= triggerY) {
+      activeId = id;
     }
   }
-  if (bestId) {
-    notifySection(bestId);
-  }
+
+  notifySection(activeId);
 }
 
 function flushScrollFrame() {
@@ -118,28 +117,6 @@ function clearScrollLock() {
 function ensureInitialized() {
   if (isInitialized || typeof window === "undefined") return;
   isInitialized = true;
-
-  // Observe sections using passive IntersectionObserver instead of polling getBoundingClientRect()
-  if ("IntersectionObserver" in window) {
-    intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id as SectionId;
-          sectionRatios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        }
-        evaluateActiveSection(window.scrollY || 0);
-      },
-      {
-        rootMargin: "-18% 0px -45% 0px",
-        threshold: [0, 0.1, 0.25, 0.5, 0.75],
-      }
-    );
-
-    for (const id of SECTION_IDS) {
-      const el = document.getElementById(id);
-      if (el) intersectionObserver.observe(el);
-    }
-  }
 
   window.addEventListener("scroll", onScrollOrResize, { passive: true });
   window.addEventListener("resize", onScrollOrResize, { passive: true });

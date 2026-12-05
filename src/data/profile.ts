@@ -10,7 +10,7 @@ export const profileData = {
   phone: "+91 93440 95995",
   whatsapp: "https://wa.me/919344095995",
   avatar: "/profile.webp",
-  resumePath: "/assets/documents/Prabhu's_resume.pdf",
+  resumePath: "/assets/documents/Prabhu_P_Resume.pdf",
   rolesToType: [
     "Full Stack Developer",
     "Freelance Web Developer",

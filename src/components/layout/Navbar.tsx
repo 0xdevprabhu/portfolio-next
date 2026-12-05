@@ -63,10 +63,10 @@ export function Navbar() {
     <>
       {/* Top Header Bar — Pinned Permanently at the Top */}
       <header
-        className={`fixed top-0 inset-x-0 w-full z-50 transition-colors duration-200 ${
+        className={`fixed top-0 inset-x-0 w-full z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-white/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs"
-            : "bg-white/95 dark:bg-slate-900/95 sm:bg-transparent border-b border-slate-200/40 dark:border-slate-800/40 sm:border-transparent"
+            ? "bg-white/70 dark:bg-slate-900/70 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/60 shadow-xs"
+            : "bg-white/75 dark:bg-slate-900/75 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none border-b border-slate-200/40 dark:border-slate-800/40 sm:border-transparent"
         }`}
       >
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
@@ -110,10 +110,10 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Top Nav — Crisp Fixed-Icon Width-Expanding Pill */}
+          {/* Desktop Top Nav — Crisp Fixed-Icon Width-Expanding Pill with Spring Animation */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 p-1.5 rounded-full border border-slate-200/85 dark:border-slate-700/70 shadow-sm"
+            className="hidden lg:flex items-center gap-1 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/70 shadow-sm"
           >
             {navLinks.map((link) => {
               const Icon = link.icon;
@@ -127,27 +127,38 @@ export function Navbar() {
                   onClick={(e) => handleSectionNavigate(e, link.href)}
                   aria-label={link.label}
                   title={link.label}
-                  className={`flex items-center justify-center rounded-full py-2 text-xs transition-[background-color,color,padding,box-shadow] duration-200 ease-out select-none ${
+                  className={`flex items-center justify-center rounded-full py-2 text-xs transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] select-none ${
                     isActive
-                      ? "px-4 text-white font-semibold shadow-sm"
-                      : "px-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
+                      ? "px-4 text-white font-semibold scale-[1.03]"
+                      : "px-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80 hover:scale-105"
                   }`}
                   style={
                     isActive
-                      ? { backgroundColor: currentColorTheme.primary }
+                      ? {
+                          backgroundColor: currentColorTheme.primary,
+                          boxShadow: `0 6px 16px -4px ${currentColorTheme.primary}66`,
+                        }
                       : undefined
                   }
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon
+                    className={`h-4 w-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                      isActive ? "scale-110" : "scale-100"
+                    }`}
+                  />
                   <span
-                    className="grid transition-[grid-template-columns,opacity,margin] duration-200 ease-out"
+                    className="grid transition-[grid-template-columns,opacity,margin] duration-300 ease-out"
                     style={{
                       gridTemplateColumns: isActive ? "1fr" : "0fr",
                       opacity: isActive ? 1 : 0,
                       marginLeft: isActive ? "8px" : "0px",
                     }}
                   >
-                    <span className="min-w-0 overflow-hidden whitespace-nowrap leading-none py-0.5">
+                    <span
+                      className={`min-w-0 overflow-hidden whitespace-nowrap leading-none py-0.5 transition-transform duration-300 ${
+                        isActive ? "translate-x-0" : "-translate-x-1"
+                      }`}
+                    >
                       {link.label}
                     </span>
                   </span>
@@ -180,30 +191,66 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Floating Bottom Navigation Bar for Mobile Phones — Solid translucent surface for zero GPU blur stall */}
-      <div className="lg:hidden fixed bottom-4 inset-x-0 px-4 z-40 pointer-events-none flex justify-center">
-        <div className="w-full max-w-sm bg-white/95 dark:bg-slate-900/95 rounded-full border border-slate-200/85 dark:border-slate-800/85 shadow-2xl p-1.5 flex items-center justify-around pointer-events-auto">
+      {/* Floating Pop-Out Bottom Navigation Dock for Mobile — Light frosted glass (4px blur) + GPU-only spring lift */}
+      <div className="lg:hidden fixed bottom-3.5 inset-x-0 px-3.5 z-40 pointer-events-none flex justify-center">
+        <nav
+          aria-label="Mobile Navigation"
+          className="w-full max-w-[390px] bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-full border border-slate-200/85 dark:border-slate-700/80 ring-1 ring-white/60 dark:ring-white/10 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)] px-2 py-1.5 flex items-center justify-around pointer-events-auto"
+        >
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = activeSection === link.href.substring(1);
+            const mobileLabel =
+              link.label === "Certificates"
+                ? "Certs"
+                : link.label === "Experience"
+                  ? "Exp"
+                  : link.label;
+
             return (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleSectionNavigate(e, link.href)}
-                className={`p-2 rounded-full transition-transform duration-200 ${
-                  isActive
-                    ? "text-white shadow-md scale-110"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-                style={isActive ? { backgroundColor: currentColorTheme.primary } : {}}
                 aria-label={link.label}
+                className="relative flex flex-col items-center justify-center w-11 h-10 select-none focus:outline-none"
               >
-                <Icon className="h-4 w-4" />
+                <span
+                  className={`flex items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                    isActive
+                      ? "w-10 h-10 -translate-y-3 scale-110 text-white ring-[3px] ring-white dark:ring-slate-900"
+                      : "w-9 h-9 translate-y-0 scale-100 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                  style={
+                    isActive
+                      ? {
+                          backgroundColor: currentColorTheme.primary,
+                          boxShadow: `0 8px 18px -4px ${currentColorTheme.primary}80`,
+                        }
+                      : undefined
+                  }
+                >
+                  <Icon
+                    className={`transition-transform duration-300 ${
+                      isActive ? "h-[18px] w-[18px]" : "h-4 w-4"
+                    }`}
+                  />
+                </span>
+
+                <span
+                  className={`absolute bottom-0.5 text-[9px] font-bold tracking-tight leading-none whitespace-nowrap transition-all duration-200 pointer-events-none ${
+                    isActive
+                      ? "opacity-100 translate-y-0"
+                      : "opacity-0 translate-y-1"
+                  }`}
+                  style={isActive ? { color: currentColorTheme.primary } : undefined}
+                >
+                  {mobileLabel}
+                </span>
               </a>
             );
           })}
-        </div>
+        </nav>
       </div>
     </>
   );

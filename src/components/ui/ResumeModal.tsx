@@ -13,7 +13,7 @@ interface ResumeModalProps {
 export function ResumeModal({
   isOpen,
   onClose,
-  pdfUrl = "/assets/documents/Prabhu's_resume.pdf",
+  pdfUrl = "/assets/documents/Prabhu_P_Resume.pdf",
 }: ResumeModalProps) {
   const { currentColorTheme } = useTheme();
 
