@@ -1,0 +1,58 @@
+/* Seamless 3-Segment Running Outline Trace & Subtle Blueprint Backdrop */
+
+.blueprintBackdrop {
+  background-image: radial-gradient(
+    circle,
+    var(--dot-color, rgba(15, 23, 42, 0.16)) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+  mask-image: radial-gradient(
+    ellipse 62% 72% at 50% 50%,
+    #000 15%,
+    transparent 76%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 62% 72% at 50% 50%,
+    #000 15%,
+    transparent 76%
+  );
+}
+
+.traceBeamA {
+  stroke-dasharray: 115 335;
+  animation: footerOutlineRun 4.6s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.traceBeamB {
+  stroke-dasharray: 115 335;
+  animation: footerOutlineRun 4.6s linear infinite;
+  animation-delay: -1.4s;
+  will-change: stroke-dashoffset;
+}
+
+.traceBeamC {
+  stroke-dasharray: 115 335;
+  animation: footerOutlineRun 4.6s linear infinite;
+  animation-delay: -2.8s;
+  will-change: stroke-dashoffset;
+}
+
+@keyframes footerOutlineRun {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -450;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traceBeamA,
+  .traceBeamB,
+  .traceBeamC {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

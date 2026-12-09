@@ -3,12 +3,15 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import { profileData } from "@/data/profile";
 import { useTheme } from "../theme/ThemeProvider";
+import { CommandPaletteModal } from "../ui/CommandPaletteModal";
 import {
   navigateToSection,
   subscribeActiveSection,
   subscribeScrollMetrics,
+  SectionId,
 } from "@/lib/scrollSpy";
 import {
   Home,
@@ -20,6 +23,13 @@ import {
   Mail,
   Palette,
   Send,
+  Command,
+  Plus,
+  X,
+  Bot,
+  FileText,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 const navLinks = [
@@ -32,25 +42,68 @@ const navLinks = [
   { href: "#contact", label: "Contact", icon: Mail },
 ];
 
-export function Navbar() {
-  const { currentColorTheme, setIsThemeCustomizerOpen } = useTheme();
+// 5 clean core thumb-zone items for Mobile Magnetic Island
+const mobileCoreLinks = [
+  { href: "#home", label: "Home", icon: Home },
+  { href: "#about", label: "About", icon: User },
+  { href: "#skills", label: "Skills", icon: Layers },
+  { href: "#projects", label: "Work", icon: Briefcase },
+  { href: "#contact", label: "Contact", icon: Mail },
+];
 
-  const [activeSection, setActiveSection] = useState("home");
+const SECTION_DISPLAY_LABELS: Record<SectionId, string> = {
+  home: "Overview",
+  about: "About",
+  skills: "Skills",
+  experience: "Experience",
+  projects: "Projects",
+  certifications: "Credentials",
+  contact: "Contact",
+};
+
+interface NavbarProps {
+  onOpenResumePreview?: () => void;
+  onOpenChatbot?: () => void;
+}
+
+export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {}) {
+  const {
+    currentColorTheme,
+    isDarkMode,
+    toggleDarkMode,
+    setIsThemeCustomizerOpen,
+  } = useTheme();
+
+  const [activeSection, setActiveSection] = useState<SectionId>("home");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
+  const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [isFanOpen, setIsFanOpen] = useState(false);
+  const [shortcutLabel, setShortcutLabel] = useState("Ctrl K");
 
   const handleSectionNavigate = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
       if (!href.startsWith("#")) return;
       e.preventDefault();
+      setIsFanOpen(false);
       navigateToSection(href, true);
     },
     []
   );
 
   useEffect(() => {
-    const unsubSection = subscribeActiveSection(setActiveSection);
+    const isApple =
+      typeof navigator !== "undefined" &&
+      /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+    setShortcutLabel(isApple ? "⌘K" : "Ctrl K");
+  }, []);
+
+  useEffect(() => {
+    const unsubSection = subscribeActiveSection((sec) => setActiveSection(sec));
     const unsubScroll = subscribeScrollMetrics((m) => {
       setIsScrolled((prev) => (prev === m.isScrolled ? prev : m.isScrolled));
+      const rounded = Math.round(m.progress);
+      setScrollPct((prev) => (prev === rounded ? prev : rounded));
     });
 
     return () => {
@@ -59,18 +112,86 @@ export function Navbar() {
     };
   }, []);
 
+  // Global Cmd+K / Ctrl+K shortcut for Quick Command Bar
+  useEffect(() => {
+    const handleGlobalKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKey);
+    return () => window.removeEventListener("keydown", handleGlobalKey);
+  }, []);
+
+  const sectionLabel = SECTION_DISPLAY_LABELS[activeSection] || "Overview";
+  const ringRadius = 4.5;
+  const ringCirc = 2 * Math.PI * ringRadius;
+  const ringDashOffset = ringCirc - (scrollPct / 100) * ringCirc;
+
+  const radialActions = [
+    {
+      id: "fan-resume",
+      label: "Resume PDF",
+      Icon: FileText,
+      x: 0,
+      y: -178,
+      onClick: () => {
+        setIsFanOpen(false);
+        if (onOpenResumePreview) {
+          onOpenResumePreview();
+        } else {
+          window.open(profileData.resumePath, "_blank", "noopener,noreferrer");
+        }
+      },
+    },
+    {
+      id: "fan-ai",
+      label: "AI Chat",
+      Icon: Bot,
+      x: -54,
+      y: -130,
+      onClick: () => {
+        setIsFanOpen(false);
+        onOpenChatbot?.();
+      },
+    },
+    {
+      id: "fan-dark",
+      label: isDarkMode ? "Light Mode" : "Dark Mode",
+      Icon: isDarkMode ? Sun : Moon,
+      x: -102,
+      y: -78,
+      onClick: () => {
+        toggleDarkMode();
+        setIsFanOpen(false);
+      },
+    },
+    {
+      id: "fan-theme",
+      label: "Theme Studio",
+      Icon: Palette,
+      x: -132,
+      y: -18,
+      onClick: () => {
+        setIsFanOpen(false);
+        setIsThemeCustomizerOpen(true);
+      },
+    },
+  ];
+
   return (
     <>
-      {/* Top Header Bar — Pinned Permanently at the Top */}
+      {/* Top Header Bar */}
       <header
         className={`fixed top-0 inset-x-0 w-full z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-white/70 dark:bg-slate-900/70 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/60 shadow-xs"
-            : "bg-white/75 dark:bg-slate-900/75 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none border-b border-slate-200/40 dark:border-slate-800/40 sm:border-transparent"
+            ? "bg-white/75 dark:bg-slate-900/75 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/60 shadow-xs"
+            : "bg-white/80 dark:bg-slate-900/80 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none border-b border-slate-200/40 dark:border-slate-800/40 sm:border-transparent"
         }`}
       >
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-          {/* Logo / Brand with Personal Avatar Badge */}
+          {/* Logo / Brand + Live Section Telemetry */}
           <Link
             href="#home"
             onClick={(e) => handleSectionNavigate(e, "#home")}
@@ -88,7 +209,6 @@ export function Navbar() {
                 />
               </div>
 
-              {/* Pulsing Emerald Online Indicator */}
               <span
                 className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3"
                 title="Available for Opportunities"
@@ -99,21 +219,78 @@ export function Navbar() {
             </div>
 
             <div className="flex flex-col">
-              <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap">
-                Prabhu P.
-              </span>
-              <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1 whitespace-nowrap flex items-center gap-1.5">
-                <span>Full Stack &amp; LAMP</span>
-                <span className="hidden sm:inline w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                <span className="hidden sm:inline font-mono text-[10px] text-slate-400 dark:text-slate-500">@0xdevprabhu</span>
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap">
+                  Prabhu P.
+                </span>
+                <span
+                  className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none"
+                  style={{
+                    backgroundColor: `${currentColorTheme.primary}14`,
+                    color: currentColorTheme.primary,
+                  }}
+                >
+                  @0xdevprabhu
+                </span>
+              </div>
+
+              <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap">
+                <span
+                  className={`text-[10.5px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-300 leading-none ${
+                    isScrolled ? "hidden sm:inline" : "inline"
+                  }`}
+                >
+                  Full Stack &amp; LAMP
+                </span>
+
+                {!isScrolled ? (
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 leading-none">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span>Open to Work</span>
+                  </span>
+                ) : (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-bold leading-none"
+                    style={{
+                      backgroundColor: `${currentColorTheme.primary}12`,
+                      borderColor: `${currentColorTheme.primary}30`,
+                      color: currentColorTheme.primary,
+                    }}
+                  >
+                    <svg className="w-3 h-3 -rotate-90 shrink-0" viewBox="0 0 12 12" aria-hidden="true">
+                      <circle
+                        cx="6"
+                        cy="6"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeOpacity="0.22"
+                        strokeWidth="1.6"
+                      />
+                      <circle
+                        cx="6"
+                        cy="6"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeDasharray={ringCirc}
+                        strokeDashoffset={ringDashOffset}
+                      />
+                    </svg>
+                    <span>{sectionLabel}</span>
+                    <span className="opacity-75 font-mono text-[9.5px]">{scrollPct}%</span>
+                  </span>
+                )}
+              </div>
             </div>
           </Link>
 
-          {/* Desktop Top Nav — Crisp Fixed-Icon Width-Expanding Pill with Spring Animation */}
+          {/* Desktop Top Nav — Crisp Fixed-Icon Width-Expanding Pill */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-1 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/70 shadow-sm"
+            className="hidden lg:flex items-center gap-1 bg-white/85 dark:bg-slate-900/85 backdrop-blur-sm p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/70 shadow-sm"
           >
             {navLinks.map((link) => {
               const Icon = link.icon;
@@ -167,8 +344,23 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Right Controls: Cmd+K Trigger + Theme Palette + CTA */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Desktop Command Palette Trigger */}
+            <button
+              type="button"
+              onClick={() => setIsCommandOpen(true)}
+              aria-label="Open Quick Command Palette"
+              title="Quick Command Palette (Cmd+K / Ctrl+K)"
+              className="hidden lg:inline-flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-full bg-white/95 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/85 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:text-slate-900 dark:hover:text-white shadow-xs transition-all hover:scale-[1.03]"
+            >
+              <Command className="h-3.5 w-3.5" style={{ color: currentColorTheme.primary }} />
+              <span className="text-[11px] font-semibold">Quick</span>
+              <kbd className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                {shortcutLabel}
+              </kbd>
+            </button>
+
             <button
               type="button"
               onClick={() => setIsThemeCustomizerOpen(true)}
@@ -191,67 +383,147 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Floating Pop-Out Bottom Navigation Dock for Mobile — Light frosted glass (4px blur) + GPU-only spring lift */}
-      <div className="lg:hidden fixed bottom-3.5 inset-x-0 px-3.5 z-40 pointer-events-none flex justify-center">
+      {/* Backdrop for Mobile Radial Fan-Out */}
+      <AnimatePresence>
+        {isFanOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setIsFanOpen(false)}
+            className="lg:hidden fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[2px]"
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ================= MOBILE: Thumb-Zone Magnetic Island (5 Core Icons + Radial Quick Actions) ================= */}
+      <div className="lg:hidden fixed bottom-3.5 inset-x-0 px-3 z-40 pointer-events-none flex items-center justify-center gap-2.5">
+        {/* 5 Core Navigation Island */}
         <nav
           aria-label="Mobile Navigation"
-          className="w-full max-w-[390px] bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-full border border-slate-200/85 dark:border-slate-700/80 ring-1 ring-white/60 dark:ring-white/10 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)] px-2 py-1.5 flex items-center justify-around pointer-events-auto"
+          className="bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-full border border-slate-200/85 dark:border-slate-700/80 ring-1 ring-white/60 dark:ring-white/10 shadow-[0_14px_34px_-8px_rgba(15,23,42,0.22)] px-2 py-1.5 flex items-center gap-1 pointer-events-auto"
         >
-          {navLinks.map((link) => {
+          {mobileCoreLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = activeSection === link.href.substring(1);
-            const mobileLabel =
-              link.label === "Certificates"
-                ? "Certs"
-                : link.label === "Experience"
-                  ? "Exp"
-                  : link.label;
+            const sectionId = link.href.substring(1);
+            const isActive =
+              activeSection === sectionId ||
+              (sectionId === "skills" && activeSection === "experience") ||
+              (sectionId === "projects" && activeSection === "certifications");
 
             return (
-              <a
+              <motion.a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleSectionNavigate(e, link.href)}
                 aria-label={link.label}
-                className="relative flex flex-col items-center justify-center w-11 h-10 select-none focus:outline-none"
+                whileTap={{ scale: 0.86 }}
+                transition={{ type: "spring", stiffness: 500, damping: 24 }}
+                className="relative flex flex-col items-center justify-center w-12 h-11 rounded-full select-none focus:outline-none"
               >
                 <span
-                  className={`flex items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                  className={`flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 ${
                     isActive
-                      ? "w-10 h-10 -translate-y-3 scale-110 text-white ring-[3px] ring-white dark:ring-slate-900"
-                      : "w-9 h-9 translate-y-0 scale-100 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "text-white scale-105"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                   style={
                     isActive
                       ? {
                           backgroundColor: currentColorTheme.primary,
-                          boxShadow: `0 8px 18px -4px ${currentColorTheme.primary}80`,
+                          boxShadow: `0 0 0 3px ${currentColorTheme.primary}26, 0 8px 18px -4px ${currentColorTheme.primary}85`,
                         }
                       : undefined
                   }
                 >
-                  <Icon
-                    className={`transition-transform duration-300 ${
-                      isActive ? "h-[18px] w-[18px]" : "h-4 w-4"
-                    }`}
-                  />
+                  <Icon className="h-[17px] w-[17px]" />
                 </span>
 
+                {/* Subtle Micro Glow Dot */}
                 <span
-                  className={`absolute bottom-0.5 text-[9px] font-bold tracking-tight leading-none whitespace-nowrap transition-all duration-200 pointer-events-none ${
-                    isActive
-                      ? "opacity-100 translate-y-0"
-                      : "opacity-0 translate-y-1"
+                  className={`mt-0.5 h-1 rounded-full transition-all duration-200 ${
+                    isActive ? "w-3 opacity-100" : "w-1 opacity-0"
                   }`}
-                  style={isActive ? { color: currentColorTheme.primary } : undefined}
-                >
-                  {mobileLabel}
-                </span>
-              </a>
+                  style={
+                    isActive
+                      ? { backgroundColor: currentColorTheme.primary }
+                      : undefined
+                  }
+                />
+              </motion.a>
             );
           })}
         </nav>
+
+        {/* Bottom-Right Thumb-Reach Radial Quick Actions Menu */}
+        <div className="relative pointer-events-auto shrink-0">
+          <AnimatePresence>
+            {isFanOpen &&
+              radialActions.map((act, idx) => {
+                const Icon = act.Icon;
+                return (
+                  <motion.button
+                    key={act.id}
+                    type="button"
+                    aria-label={act.label}
+                    onClick={act.onClick}
+                    initial={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
+                    animate={{ opacity: 1, x: act.x, y: act.y, scale: 1 }}
+                    exit={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 420,
+                      damping: 26,
+                      delay: idx * 0.03,
+                    }}
+                    whileTap={{ scale: 0.88 }}
+                    className="absolute bottom-0 right-0 flex items-center gap-2 group focus:outline-none"
+                  >
+                    <span className="px-2.5 py-1 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-[10px] font-bold shadow-md whitespace-nowrap">
+                      {act.label}
+                    </span>
+                    <span
+                      className="w-11 h-11 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center"
+                      style={{ color: currentColorTheme.primary }}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
+                  </motion.button>
+                );
+              })}
+          </AnimatePresence>
+
+          <motion.button
+            type="button"
+            onClick={() => setIsFanOpen((prev) => !prev)}
+            whileTap={{ scale: 0.88 }}
+            aria-expanded={isFanOpen}
+            aria-label={isFanOpen ? "Close Quick Actions" : "Open Quick Actions"}
+            className="relative z-10 w-12 h-12 rounded-full text-white shadow-[0_12px_28px_-6px_rgba(15,23,42,0.35)] flex items-center justify-center focus:outline-none"
+            style={{
+              background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary})`,
+              boxShadow: `0 0 0 3px ${currentColorTheme.primary}25, 0 12px 26px -6px ${currentColorTheme.primary}80`,
+            }}
+          >
+            <motion.span
+              animate={{ rotate: isFanOpen ? 90 : 0 }}
+              transition={{ type: "spring", stiffness: 400, damping: 24 }}
+            >
+              {isFanOpen ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+            </motion.span>
+          </motion.button>
+        </div>
       </div>
+
+      {/* Global Cmd+K / Ctrl+K Quick Command Palette */}
+      <CommandPaletteModal
+        isOpen={isCommandOpen}
+        onClose={() => setIsCommandOpen(false)}
+        onOpenResumePreview={onOpenResumePreview}
+        onOpenChatbot={onOpenChatbot}
+      />
     </>
   );
 }

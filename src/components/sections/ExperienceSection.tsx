@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { experiences } from "@/data/experience";
+import { Experience } from "@/types";
 import { useTheme } from "../theme/ThemeProvider";
 import {
   Briefcase,
@@ -12,10 +13,14 @@ import {
   Layers,
   ChevronLeft,
   ChevronRight,
-  MoveRight,
+  ChevronDown,
+  ChevronUp,
   Sparkles,
   CheckCircle2,
   ShieldCheck,
+  GitBranch,
+  GitCommitHorizontal,
+  Terminal,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -27,9 +32,43 @@ interface ExperienceSectionProps {
   ) => void;
 }
 
+const ROW_HEIGHT = 74;
+const LANE_X: Record<Experience["type"], number> = {
+  work: 22,
+  internship: 46,
+  education: 70,
+};
+
+const BRANCH_META: Record<
+  Experience["type"],
+  { branch: string; shortTag: string; colorHex: string }
+> = {
+  work: {
+    branch: "main",
+    shortTag: "main",
+    colorHex: "var(--primary, #0284c7)",
+  },
+  internship: {
+    branch: "feat/intern",
+    shortTag: "intern",
+    colorHex: "#10b981",
+  },
+  education: {
+    branch: "edu/b-e-cse",
+    shortTag: "edu",
+    colorHex: "#f59e0b",
+  },
+};
+
+function getCommitSha(id: string, idx: number): string {
+  const num = (experiences.length - idx).toString(16).padStart(2, "0");
+  const suffix = id.replace(/[^a-z0-9]/gi, "").slice(-2);
+  return `0x${num}f${suffix}9`;
+}
+
 function getShortPeriodLabel(period: string): string {
-  if (period.toLowerCase().includes("present")) return "Now";
-  if (period.toLowerCase().includes("graduated")) return "B.E.";
+  if (period.toLowerCase().includes("present")) return "HEAD • Now";
+  if (period.toLowerCase().includes("graduated")) return "B.E. CSE";
   const match = period.match(/\b(20\d{2})\b/);
   return match ? match[1] : period;
 }
@@ -39,18 +78,22 @@ export function ExperienceSection({
 }: ExperienceSectionProps) {
   const { currentColorTheme } = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
-  const mobileScrollRef = useRef<HTMLDivElement>(null);
+  // Mobile accordion: current role (first item) open by default
+  const [mobileExpandedId, setMobileExpandedId] = useState<string | null>(
+    experiences[0]?.id ?? null
+  );
 
   const activeExp = experiences[activeIndex] || experiences[0];
   const total = experiences.length;
+  const activeBranch = BRANCH_META[activeExp.type];
 
-  const handleOpenCert = (exp: (typeof experiences)[number]) => {
+  const handleOpenCert = (exp: Experience) => {
     const files =
       exp.certificateFiles && exp.certificateFiles.length > 0
         ? exp.certificateFiles
         : exp.certificateFile
-        ? [exp.certificateFile]
-        : [];
+          ? [exp.certificateFile]
+          : [];
     onOpenCertificatePreview(
       files,
       `${exp.role} Certification${files.length > 1 ? "s" : ""}`,
@@ -58,25 +101,13 @@ export function ExperienceSection({
     );
   };
 
-  const handleMobileScroll = () => {
-    const el = mobileScrollRef.current;
-    if (!el) return;
-    const cardWidth = el.scrollWidth / total;
-    const idx = Math.round(el.scrollLeft / cardWidth);
-    if (idx >= 0 && idx < total && idx !== activeIndex) {
-      setActiveIndex(idx);
-    }
-  };
+  const hasCert = (exp: Experience) =>
+    Boolean(
+      exp.certificateFile ||
+        (exp.certificateFiles && exp.certificateFiles.length > 0)
+    );
 
-  const scrollToMobileCard = (idx: number) => {
-    setActiveIndex(idx);
-    const el = mobileScrollRef.current;
-    if (!el) return;
-    const cardWidth = el.scrollWidth / total;
-    el.scrollTo({ left: idx * cardWidth, behavior: "smooth" });
-  };
-
-  const progressPct = total > 1 ? (activeIndex / (total - 1)) * 100 : 0;
+  const svgHeight = total * ROW_HEIGHT;
 
   return (
     <section
@@ -84,19 +115,20 @@ export function ExperienceSection({
       className="contain-section py-20 px-4 sm:px-6 lg:px-8 bg-slate-50/50 dark:bg-slate-900/40 w-full max-w-full overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
-        {/* Section Header — 100% Instantly Visible */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
+        {/* Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <span
-            className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10"
             style={{ color: currentColorTheme.primary }}
           >
-            My Journey
+            <GitBranch className="w-3.5 h-3.5" />
+            <span>My Journey</span>
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-3">
-            Experience & Education
+            Experience &amp; Education
           </h2>
           <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-2">
-            Professional trajectory, engineering roles, internships, and academic foundation.
+            Explore the career commit graph on desktop, or expand each milestone along the vertical timeline on mobile.
           </p>
           <div
             className="h-1 w-12 mx-auto rounded-full mt-3"
@@ -104,507 +136,604 @@ export function ExperienceSection({
           />
         </div>
 
-        {/* ================= DESKTOP: Circuit Metro Rail + Split Glass Spotlight ================= */}
-        <div className="hidden md:block space-y-6">
-          {/* Elevated Circuit Metro Rail Dock */}
-          <div className="relative rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 px-6 pt-5 pb-6 shadow-sm">
-            {/* Top Rail Telemetry Header */}
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 dark:text-slate-500 mb-6">
-              <span className="flex items-center gap-2">
-                <span
-                  className="w-2 h-2 rounded-full animate-pulse"
-                  style={{ backgroundColor: currentColorTheme.primary }}
-                />
-                CAREER TIMELINE RAIL // {total} MILESTONES
-              </span>
-              <span className="font-bold text-slate-600 dark:text-slate-300">
-                STATION {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                {String(total).padStart(2, "0")}
-              </span>
-            </div>
-
-            {/* Metro Track & Station Nodes */}
-            <div className="relative pt-2">
-              {/* Dashed Blueprint Base Track */}
-              <div className="absolute left-[7%] right-[7%] top-[26px] h-[2px] border-t-2 border-dashed border-slate-200 dark:border-slate-700/80" />
-
-              {/* Glowing Active Energy Rail */}
-              <div className="absolute left-[7%] right-[7%] top-[26px] h-[2px] overflow-hidden rounded-full pointer-events-none">
-                <motion.div
-                  className="h-full rounded-full"
-                  style={{
-                    backgroundColor: currentColorTheme.primary,
-                    boxShadow: `0 0 12px ${currentColorTheme.primary}`,
-                  }}
-                  initial={false}
-                  animate={{ width: `${progressPct}%` }}
-                  transition={{ type: "spring", stiffness: 240, damping: 26 }}
-                />
+        {/* ================= DESKTOP: Interactive Git-Branch Timeline + Commit Inspector ================= */}
+        <div className="hidden md:block">
+          <div className="rounded-[28px] bg-white/95 dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.18)] overflow-hidden">
+            {/* Top Git CLI Header Bar */}
+            <div className="px-6 py-3.5 bg-slate-950 text-slate-200 border-b border-slate-800 flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/85" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/85" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/85" />
+                </div>
+                <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
+                  <Terminal
+                    className="w-3.5 h-3.5"
+                    style={{ color: currentColorTheme.accent }}
+                  />
+                  <span>git log --graph --all --career</span>
+                </div>
               </div>
 
-              {/* Station Nodes Grid */}
-              <div className="relative grid grid-cols-7 gap-2">
-                {experiences.map((exp, idx) => {
-                  const isActive = idx === activeIndex;
-                  const isPassed = idx < activeIndex;
-                  const isEducation = exp.type === "education";
-                  const isCurrent = idx === 0;
+              {/* Branch Legend */}
+              <div className="flex items-center gap-3 text-[11px] font-mono">
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full"
+                    style={{ backgroundColor: currentColorTheme.primary }}
+                  />
+                  <span>main</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <span>feat/intern</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                  <span>edu/b-e-cse</span>
+                </span>
+                <span className="pl-2 border-l border-slate-800 text-slate-400">
+                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                  {String(total).padStart(2, "0")}
+                </span>
+              </div>
+            </div>
 
-                  return (
-                    <button
-                      key={exp.id}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      className="group relative flex flex-col items-center text-center focus:outline-none"
-                    >
-                      {/* Node Circle */}
-                      <div className="relative flex items-center justify-center">
-                        {isCurrent && (
-                          <span
-                            className="absolute -inset-1.5 rounded-2xl animate-ping opacity-25"
-                            style={{ backgroundColor: currentColorTheme.primary }}
-                          />
-                        )}
-                        {isActive && (
-                          <motion.span
-                            layoutId="metro-active-halo"
-                            className="absolute -inset-1.5 rounded-2xl opacity-25 blur-[2px]"
-                            style={{ backgroundColor: currentColorTheme.primary }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 300,
-                              damping: 26,
-                            }}
-                          />
-                        )}
-                        <div
-                          className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-2xl border-2 transition-all duration-300 ${
-                            isActive
-                              ? "scale-110 shadow-lg text-white"
-                              : isPassed
-                              ? "bg-white dark:bg-slate-900 text-primary border-primary/50"
-                              : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 group-hover:border-primary/60 group-hover:text-primary group-hover:scale-105"
-                          }`}
-                          style={
-                            isActive
-                              ? {
-                                  backgroundColor: currentColorTheme.primary,
-                                  borderColor: currentColorTheme.primary,
-                                }
-                              : isPassed
-                              ? {
-                                  color: currentColorTheme.primary,
-                                  borderColor: `${currentColorTheme.primary}80`,
-                                }
-                              : {}
-                          }
-                        >
-                          {isEducation ? (
-                            <GraduationCap className="h-4.5 w-4.5" />
-                          ) : (
-                            <Briefcase className="h-4.5 w-4.5" />
+            {/* Split Graph + Commit Inspector Grid */}
+            <div className="grid grid-cols-12">
+              {/* LEFT (5 cols): Interactive SVG Git Commit Graph */}
+              <div className="col-span-5 bg-slate-50/75 dark:bg-slate-950/60 border-r border-slate-200/80 dark:border-slate-800 p-3 lg:p-4">
+                <div className="relative flex" style={{ height: `${svgHeight}px` }}>
+                  {/* SVG Multi-Branch Commit Graph Rail */}
+                  <svg
+                    width="88"
+                    height={svgHeight}
+                    viewBox={`0 0 88 ${svgHeight}`}
+                    className="shrink-0 overflow-visible select-none pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    {/* Faint Main Trunk Guideline */}
+                    <line
+                      x1={LANE_X.work}
+                      y1={ROW_HEIGHT / 2}
+                      x2={LANE_X.work}
+                      y2={svgHeight - ROW_HEIGHT / 2}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeDasharray="4 4"
+                      className="text-slate-300 dark:text-slate-700"
+                    />
+
+                    {/* Continuous Internship Lane Spine between first and last intern */}
+                    <line
+                      x1={LANE_X.internship}
+                      y1={1 * ROW_HEIGHT + ROW_HEIGHT / 2}
+                      x2={LANE_X.internship}
+                      y2={5 * ROW_HEIGHT + ROW_HEIGHT / 2}
+                      stroke="#10b981"
+                      strokeOpacity="0.28"
+                      strokeWidth="2"
+                    />
+
+                    {/* Curved Git Merge / Fork Connectors */}
+                    {experiences.map((exp, idx) => {
+                      if (idx === total - 1) return null;
+                      const nextExp = experiences[idx + 1];
+                      const x1 = LANE_X[exp.type];
+                      const y1 = idx * ROW_HEIGHT + ROW_HEIGHT / 2;
+                      const x2 = LANE_X[nextExp.type];
+                      const y2 = (idx + 1) * ROW_HEIGHT + ROW_HEIGHT / 2;
+                      const midY = (y1 + y2) / 2;
+                      const isNearActive =
+                        idx === activeIndex || idx + 1 === activeIndex;
+                      const strokeColor =
+                        nextExp.type === "work" || exp.type === "work"
+                          ? currentColorTheme.primary
+                          : nextExp.type === "education"
+                            ? "#f59e0b"
+                            : "#10b981";
+
+                      return (
+                        <path
+                          key={`edge-${exp.id}-${nextExp.id}`}
+                          d={`M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`}
+                          fill="none"
+                          stroke={strokeColor}
+                          strokeWidth={isNearActive ? "3" : "2.25"}
+                          strokeOpacity={isNearActive ? "0.95" : "0.48"}
+                          strokeLinecap="round"
+                          className="transition-all duration-300"
+                        />
+                      );
+                    })}
+
+                    {/* Commit Nodes */}
+                    {experiences.map((exp, idx) => {
+                      const cx = LANE_X[exp.type];
+                      const cy = idx * ROW_HEIGHT + ROW_HEIGHT / 2;
+                      const isActive = idx === activeIndex;
+                      const nodeColor =
+                        exp.type === "work"
+                          ? currentColorTheme.primary
+                          : exp.type === "internship"
+                            ? "#10b981"
+                            : "#f59e0b";
+
+                      return (
+                        <g key={`node-${exp.id}`}>
+                          {isActive && (
+                            <circle
+                              cx={cx}
+                              cy={cy}
+                              r="14"
+                              fill={nodeColor}
+                              opacity="0.2"
+                            />
                           )}
+                          {idx === 0 && (
+                            <circle
+                              cx={cx}
+                              cy={cy}
+                              r="11"
+                              fill="none"
+                              stroke={nodeColor}
+                              strokeWidth="1.5"
+                              strokeOpacity="0.45"
+                            />
+                          )}
+                          <circle
+                            cx={cx}
+                            cy={cy}
+                            r={isActive ? "8" : "6"}
+                            fill={isActive ? nodeColor : "#ffffff"}
+                            stroke={nodeColor}
+                            strokeWidth="2.5"
+                            className="dark:fill-slate-900 transition-all duration-200"
+                            style={isActive ? { fill: nodeColor } : undefined}
+                          />
+                          {isActive && (
+                            <circle cx={cx} cy={cy} r="2.8" fill="#ffffff" />
+                          )}
+                        </g>
+                      );
+                    })}
+                  </svg>
 
-                          {/* Tiny Step Number Badge */}
+                  {/* Clickable Commit Rows Aligned to Each SVG Node */}
+                  <div className="flex-1 min-w-0 flex flex-col">
+                    {experiences.map((exp, idx) => {
+                      const isActive = idx === activeIndex;
+                      const meta = BRANCH_META[exp.type];
+                      const sha = getCommitSha(exp.id, idx);
+
+                      return (
+                        <button
+                          key={exp.id}
+                          type="button"
+                          onClick={() => setActiveIndex(idx)}
+                          style={{ height: `${ROW_HEIGHT}px` }}
+                          className={`group w-full text-left px-3 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-2 focus:outline-none ${
+                            isActive
+                              ? "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 shadow-md"
+                              : "border-transparent hover:bg-white/75 dark:hover:bg-slate-900/50"
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 mb-0.5">
+                              <span
+                                className="text-[9.5px] font-mono font-extrabold px-1.5 py-0.5 rounded-md text-white"
+                                style={{
+                                  backgroundColor:
+                                    exp.type === "work"
+                                      ? currentColorTheme.primary
+                                      : meta.colorHex,
+                                }}
+                              >
+                                {idx === 0 ? "HEAD" : meta.shortTag}
+                              </span>
+                              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                                {sha}
+                              </span>
+                              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 ml-auto hidden lg:inline">
+                                {getShortPeriodLabel(exp.period)}
+                              </span>
+                            </div>
+
+                            <p
+                              className={`text-xs sm:text-[13px] font-extrabold truncate transition-colors ${
+                                isActive
+                                  ? "text-slate-900 dark:text-white"
+                                  : "text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white"
+                              }`}
+                            >
+                              {exp.role.replace(
+                                "Bachelor of Engineering (B.E.) - Computer Science & Engineering",
+                                "B.E. Computer Science"
+                              )}
+                            </p>
+
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                              {exp.company}
+                            </p>
+                          </div>
+
+                          {hasCert(exp) && (
+                            <span
+                              title="Verified Credential Attached"
+                              className="shrink-0 w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT (7 cols): Commit Details Inspector */}
+              <div className="col-span-7 relative p-6 lg:p-8 flex flex-col justify-between">
+                {/* Ambient Corner Glow */}
+                <div
+                  className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-15"
+                  style={{
+                    background: `radial-gradient(circle, ${
+                      activeExp.type === "work"
+                        ? currentColorTheme.primary
+                        : activeBranch.colorHex
+                    } 0%, transparent 70%)`,
+                  }}
+                />
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeExp.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative z-10 flex-1 flex flex-col justify-between space-y-6"
+                  >
+                    <div className="space-y-5">
+                      {/* Commit Metadata Pill Strip */}
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-[9px] font-mono font-bold flex items-center justify-center border ${
-                              isActive
-                                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent"
-                                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"
-                            }`}
+                            className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-3 py-1 rounded-full text-white shadow-xs"
+                            style={{
+                              backgroundColor:
+                                activeExp.type === "work"
+                                  ? currentColorTheme.primary
+                                  : activeBranch.colorHex,
+                            }}
                           >
-                            {idx + 1}
+                            <GitCommitHorizontal className="w-3.5 h-3.5" />
+                            <span>branch: {activeBranch.branch}</span>
+                          </span>
+
+                          <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
+                            {getCommitSha(activeExp.id, activeIndex)}
+                          </span>
+                        </div>
+
+                        {activeIndex === 0 && (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>HEAD • Current Role</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Role Headline & Org / Period */}
+                      <div>
+                        <h3 className="text-2xl lg:text-[1.7rem] font-black text-slate-900 dark:text-white leading-snug tracking-tight">
+                          {activeExp.role}
+                        </h3>
+
+                        <div className="mt-2.5 flex items-center gap-3 flex-wrap text-xs sm:text-sm">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+                            <Building2
+                              className="w-4 h-4 shrink-0"
+                              style={{ color: currentColorTheme.primary }}
+                            />
+                            <span>{activeExp.company}</span>
+                          </span>
+                          <span className="text-slate-300 dark:text-slate-700">
+                            &bull;
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+                            <Calendar
+                              className="w-3.5 h-3.5"
+                              style={{ color: currentColorTheme.primary }}
+                            />
+                            <span>{activeExp.period}</span>
                           </span>
                         </div>
                       </div>
 
-                      {/* Year / Milestone Pill */}
-                      <span
-                        className={`mt-3 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full transition-colors ${
-                          isActive
-                            ? "bg-primary/10 text-primary"
-                            : "text-slate-400 dark:text-slate-500"
-                        }`}
-                        style={
-                          isActive ? { color: currentColorTheme.primary } : {}
-                        }
-                      >
-                        {getShortPeriodLabel(exp.period)}
-                      </span>
+                      {/* Commit Message / Summary */}
+                      <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+                        <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
+                          Commit Summary
+                        </span>
+                        <p className="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                          {activeExp.description}
+                        </p>
+                      </div>
 
-                      {/* Short Role + Company */}
-                      <span
-                        className={`mt-1 text-[11px] font-bold leading-tight line-clamp-1 px-1 transition-colors ${
-                          isActive
-                            ? "text-slate-900 dark:text-white"
-                            : "text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white"
-                        }`}
-                      >
-                        {exp.role.replace(
-                          "Bachelor of Engineering (B.E.) - Computer Science & Engineering",
-                          "B.E. CSE"
-                        )}
-                      </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 line-clamp-1 px-1">
-                        {exp.company.replace(" Pvt. Ltd.", "").replace(" College of Engineering and Technology", " Engg.")}
-                      </span>
-
-                      {/* Active Pointer Connector Dot */}
-                      {isActive && (
-                        <motion.span
-                          layoutId="metro-pointer"
-                          className="mt-2 w-1.5 h-1.5 rounded-full"
-                          style={{ backgroundColor: currentColorTheme.primary }}
-                        />
+                      {/* Skills Diff / Competencies */}
+                      {activeExp.skills && activeExp.skills.length > 0 && (
+                        <div>
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-2.5">
+                            Dependencies &amp; Competencies ({activeExp.skills.length})
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {activeExp.skills.map((skill) => (
+                              <span
+                                key={skill}
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+                              >
+                                <CheckCircle2
+                                  className="h-3.5 w-3.5 shrink-0"
+                                  style={{ color: currentColorTheme.primary }}
+                                />
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
                       )}
-                    </button>
-                  );
-                })}
+                    </div>
+
+                    {/* Footer Controls & Verified Cert CTA */}
+                    <div className="pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={activeIndex === 0}
+                          onClick={() =>
+                            setActiveIndex((i) => Math.max(0, i - 1))
+                          }
+                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                          <span>Newer</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={activeIndex === total - 1}
+                          onClick={() =>
+                            setActiveIndex((i) => Math.min(total - 1, i + 1))
+                          }
+                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                        >
+                          <span>Older</span>
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      {hasCert(activeExp) ? (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCert(activeExp)}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-md transition-transform hover:-translate-y-0.5 active:scale-95"
+                          style={{
+                            background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary})`,
+                          }}
+                        >
+                          {activeExp.certificateFiles &&
+                          activeExp.certificateFiles.length > 1 ? (
+                            <Layers className="h-3.5 w-3.5" />
+                          ) : (
+                            <Eye className="h-3.5 w-3.5" />
+                          )}
+                          <span>
+                            {activeExp.certificateFiles &&
+                            activeExp.certificateFiles.length > 1
+                              ? `View Verified Certificates (${activeExp.certificateFiles.length})`
+                              : "View Verified Certificate"}
+                          </span>
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Active Production Milestone</span>
+                        </span>
+                      )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           </div>
-
-          {/* Split Glass Spotlight Card */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeExp.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl overflow-hidden"
-            >
-              {/* Zero-blur CSS Radial Ambient Glow */}
-              <div
-                className="pointer-events-none absolute -top-28 -right-28 w-72 h-72 rounded-full opacity-15"
-                style={{
-                  background: `radial-gradient(circle, ${currentColorTheme.primary} 0%, transparent 70%)`,
-                }}
-              />
-
-              <div className="relative z-10 grid grid-cols-12">
-                {/* Left Telemetry Column */}
-                <div className="col-span-4 p-7 bg-slate-50/90 dark:bg-slate-950/55 border-r border-slate-200/70 dark:border-slate-800/80 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span
-                        className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10"
-                        style={{ color: currentColorTheme.primary }}
-                      >
-                        {activeExp.type === "education" ? (
-                          <GraduationCap className="h-3 w-3" />
-                        ) : (
-                          <Briefcase className="h-3 w-3" />
-                        )}
-                        {activeExp.type}
-                      </span>
-
-                      {activeIndex === 0 && (
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          Active
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Watermark Station Number */}
-                    <div className="text-5xl font-black font-mono tracking-tighter text-slate-200/90 dark:text-slate-800 select-none leading-none mb-4">
-                      {String(activeIndex + 1).padStart(2, "0")}
-                    </div>
-
-                    <div className="space-y-2.5">
-                      <div className="flex items-start gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
-                        <Building2
-                          className="h-4 w-4 shrink-0 mt-0.5"
-                          style={{ color: currentColorTheme.primary }}
-                        />
-                        <span>{activeExp.company}</span>
-                      </div>
-
-                      <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-800">
-                        <Calendar
-                          className="h-3.5 w-3.5"
-                          style={{ color: currentColorTheme.primary }}
-                        />
-                        <span>{activeExp.period}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Credential Status */}
-                  <div className="pt-6 mt-6 border-t border-slate-200/70 dark:border-slate-800/80">
-                    {Boolean(
-                      activeExp.certificateFile ||
-                        (activeExp.certificateFiles &&
-                          activeExp.certificateFiles.length > 0)
-                    ) ? (
-                      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                        <ShieldCheck className="h-4 w-4 shrink-0" />
-                        <span>Verified Credential Attached</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                        <Sparkles
-                          className="h-4 w-4 shrink-0"
-                          style={{ color: currentColorTheme.primary }}
-                        />
-                        <span>Current Production Role</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right Detail Column */}
-                <div className="col-span-8 p-7 sm:p-8 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">
-                      {activeExp.role}
-                    </h3>
-
-                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mt-3 mb-6">
-                      {activeExp.description}
-                    </p>
-
-                    {activeExp.skills && activeExp.skills.length > 0 && (
-                      <div>
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-2.5">
-                          Core Stack & Competencies
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {activeExp.skills.map((skill) => (
-                            <span
-                              key={skill}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80"
-                            >
-                              <CheckCircle2
-                                className="h-3 w-3 shrink-0"
-                                style={{ color: currentColorTheme.primary }}
-                              />
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Bottom Action & Station Controls */}
-                  <div className="pt-5 mt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={activeIndex === 0}
-                        onClick={() =>
-                          setActiveIndex((i) => Math.max(0, i - 1))
-                        }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary disabled:opacity-35 disabled:pointer-events-none transition-colors"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" />
-                        <span>Prev</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={activeIndex === total - 1}
-                        onClick={() =>
-                          setActiveIndex((i) => Math.min(total - 1, i + 1))
-                        }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary disabled:opacity-35 disabled:pointer-events-none transition-colors"
-                      >
-                        <span>Next</span>
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-
-                    {Boolean(
-                      activeExp.certificateFile ||
-                        (activeExp.certificateFiles &&
-                          activeExp.certificateFiles.length > 0)
-                    ) && (
-                      <button
-                        type="button"
-                        onClick={() => handleOpenCert(activeExp)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95"
-                        style={{ backgroundColor: currentColorTheme.primary }}
-                      >
-                        {activeExp.certificateFiles &&
-                        activeExp.certificateFiles.length > 1 ? (
-                          <Layers className="h-3.5 w-3.5" />
-                        ) : (
-                          <Eye className="h-3.5 w-3.5" />
-                        )}
-                        <span>
-                          {activeExp.certificateFiles &&
-                          activeExp.certificateFiles.length > 1
-                            ? `View Verified Certificates (${activeExp.certificateFiles.length})`
-                            : "View Verified Certificate"}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
         </div>
 
-        {/* ================= MOBILE: Milestone Jump Chips + Story Progress + Swipeable Cards ================= */}
+        {/* ================= MOBILE: Expandable Vertical Timeline Accordion (No Horizontal Swipe) ================= */}
         <div className="md:hidden">
-          {/* Quick Milestone Year/Step Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-3 -mx-4 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {experiences.map((exp, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={exp.id}
-                  type="button"
-                  onClick={() => scrollToMobileCard(idx)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold shrink-0 transition-all ${
-                    isActive
-                      ? "text-white shadow-xs"
-                      : "bg-white dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/80"
-                  }`}
-                  style={
-                    isActive
-                      ? { backgroundColor: currentColorTheme.primary }
-                      : {}
-                  }
-                >
-                  <span>{String(idx + 1).padStart(2, "0")}</span>
-                  <span>&middot;</span>
-                  <span>{getShortPeriodLabel(exp.period)}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Story Progress Bar + Swipe Hint */}
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <div className="flex-1 flex items-center gap-1.5">
-              {experiences.map((exp, idx) => (
-                <button
-                  key={exp.id}
-                  type="button"
-                  onClick={() => scrollToMobileCard(idx)}
-                  aria-label={`View ${exp.role}`}
-                  className="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
-                >
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: idx === activeIndex ? "100%" : "0%",
-                      backgroundColor: currentColorTheme.primary,
-                    }}
-                  />
-                </button>
-              ))}
-            </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400 shrink-0">
-              Swipe <MoveRight className="h-3.5 w-3.5" />
+          <div className="flex items-center justify-between mb-4 px-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
+              <GitBranch
+                className="w-3.5 h-3.5"
+                style={{ color: currentColorTheme.primary }}
+              />
+              <span>{total} Timeline Commits</span>
+            </span>
+            <span className="text-[11px] font-mono text-slate-400">
+              Tap card to expand
             </span>
           </div>
 
-          {/* Horizontal Swipeable Story Deck */}
-          <div
-            ref={mobileScrollRef}
-            onScroll={handleMobileScroll}
-            className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-4 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {experiences.map((exp, idx) => {
-              const isEducation = exp.type === "education";
-              return (
-                <div
-                  key={exp.id}
-                  className="w-[85vw] shrink-0 snap-center rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-md overflow-hidden flex flex-col justify-between"
-                >
-                  {/* Mini Timeline Rail Top Strip inside Card */}
-                  <div className="px-5 py-3 bg-slate-50/90 dark:bg-slate-950/60 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-mono font-bold text-white"
-                        style={{ backgroundColor: currentColorTheme.primary }}
-                      >
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span
-                        className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase"
-                        style={{ color: currentColorTheme.primary }}
-                      >
-                        {isEducation ? (
-                          <GraduationCap className="h-3 w-3" />
-                        ) : (
-                          <Briefcase className="h-3 w-3" />
-                        )}
-                        {exp.type}
-                      </span>
-                    </div>
+          <div className="relative pl-10 space-y-3.5">
+            {/* Continuous Vertical Glowing Timeline Spine */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[18px] top-4 bottom-4 w-[2px] rounded-full"
+              style={{
+                background: `linear-gradient(to bottom, ${currentColorTheme.primary}, #10b981 55%, #f59e0b 90%, transparent)`,
+              }}
+            />
 
-                    <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
-                      {exp.period}
-                    </span>
+            {experiences.map((exp, idx) => {
+              const isExpanded = mobileExpandedId === exp.id;
+              const isEducation = exp.type === "education";
+              const isCurrent = idx === 0;
+              const meta = BRANCH_META[exp.type];
+              const nodeColor =
+                exp.type === "work"
+                  ? currentColorTheme.primary
+                  : meta.colorHex;
+
+              return (
+                <div key={exp.id} className="relative">
+                  {/* Left Rail Node Icon */}
+                  <div
+                    className={`absolute -left-10 top-3.5 w-9 h-9 rounded-xl flex items-center justify-center border-2 transition-all duration-300 ${
+                      isExpanded
+                        ? "text-white shadow-md scale-105"
+                        : "bg-white dark:bg-slate-900"
+                    }`}
+                    style={
+                      isExpanded
+                        ? {
+                            backgroundColor: nodeColor,
+                            borderColor: nodeColor,
+                            boxShadow: `0 0 16px -2px ${nodeColor}`,
+                          }
+                        : {
+                            borderColor: nodeColor,
+                            color: nodeColor,
+                          }
+                    }
+                  >
+                    {isCurrent && (
+                      <span
+                        className="absolute -inset-1 rounded-xl animate-ping opacity-25 pointer-events-none"
+                        style={{ backgroundColor: nodeColor }}
+                      />
+                    )}
+                    {isEducation ? (
+                      <GraduationCap className="w-4 h-4 relative z-10" />
+                    ) : (
+                      <Briefcase className="w-4 h-4 relative z-10" />
+                    )}
                   </div>
 
-                  {/* Card Body */}
-                  <div className="p-5 flex-grow flex flex-col justify-between space-y-4">
-                    <div>
-                      <h3 className="text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
-                        {exp.role}
-                      </h3>
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-primary mt-1">
-                        <Building2 className="h-3.5 w-3.5" />
-                        <span>{exp.company}</span>
-                      </div>
-
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
-                        {exp.description}
-                      </p>
-                    </div>
-
-                    <div className="space-y-3 pt-2">
-                      {exp.skills && exp.skills.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {exp.skills.slice(0, 4).map((skill) => (
-                            <span
-                              key={skill}
-                              className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70"
-                            >
-                              {skill}
-                            </span>
-                          ))}
-                          {exp.skills.length > 4 && (
-                            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-primary/10 text-primary">
-                              +{exp.skills.length - 4}
-                            </span>
+                  {/* Accordion Card */}
+                  <div
+                    className={`rounded-2xl bg-white dark:bg-slate-900 border transition-all duration-200 overflow-hidden ${
+                      isExpanded
+                        ? "border-slate-300 dark:border-slate-700 shadow-lg"
+                        : "border-slate-200/80 dark:border-slate-800 shadow-xs"
+                    }`}
+                  >
+                    {/* Accordion Header Trigger */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMobileExpandedId((prev) =>
+                          prev === exp.id ? null : exp.id
+                        )
+                      }
+                      aria-expanded={isExpanded}
+                      className="w-full text-left p-4 flex items-start justify-between gap-3 active:bg-slate-50 dark:active:bg-slate-800/50 transition-colors"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span
+                            className="text-[9.5px] font-mono font-extrabold uppercase px-2 py-0.5 rounded-full text-white"
+                            style={{ backgroundColor: nodeColor }}
+                          >
+                            {isCurrent ? "CURRENT" : meta.shortTag}
+                          </span>
+                          <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+                            {exp.period}
+                          </span>
+                          {hasCert(exp) && (
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                           )}
                         </div>
-                      )}
 
-                      {Boolean(
-                        exp.certificateFile ||
-                          (exp.certificateFiles &&
-                            exp.certificateFiles.length > 0)
-                      ) && (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenCert(exp)}
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-xs"
-                          style={{ backgroundColor: currentColorTheme.primary }}
+                        <h3 className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
+                          {exp.role}
+                        </h3>
+
+                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                          <Building2
+                            className="w-3.5 h-3.5 shrink-0"
+                            style={{ color: nodeColor }}
+                          />
+                          <span className="truncate">{exp.company}</span>
+                        </p>
+                      </div>
+
+                      <span className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0 mt-0.5">
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </span>
+                    </button>
+
+                    {/* Expandable Details */}
+                    <AnimatePresence initial={false}>
+                      {isExpanded && (
+                        <motion.div
+                          key="exp-mobile-body"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{
+                            duration: 0.24,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="overflow-hidden"
                         >
-                          <Eye className="h-3.5 w-3.5" />
-                          <span>
-                            {exp.certificateFiles &&
-                            exp.certificateFiles.length > 1
-                              ? `View Certificates (${exp.certificateFiles.length})`
-                              : "View Certificate"}
-                          </span>
-                        </button>
-                      )}
+                          <div className="px-4 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-2">
+                              {exp.description}
+                            </p>
 
-                      {idx === 0 && (
-                        <div className="text-center text-[10px] font-mono text-emerald-500 font-semibold">
-                          ● CURRENTLY ACTIVE
-                        </div>
+                            {exp.skills && exp.skills.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {exp.skills.map((skill) => (
+                                  <span
+                                    key={skill}
+                                    className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70"
+                                  >
+                                    {skill}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {hasCert(exp) && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenCert(exp)}
+                                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform"
+                                style={{ backgroundColor: nodeColor }}
+                              >
+                                {exp.certificateFiles &&
+                                exp.certificateFiles.length > 1 ? (
+                                  <Layers className="w-3.5 h-3.5" />
+                                ) : (
+                                  <Eye className="w-3.5 h-3.5" />
+                                )}
+                                <span>
+                                  {exp.certificateFiles &&
+                                  exp.certificateFiles.length > 1
+                                    ? `View Verified Certificates (${exp.certificateFiles.length})`
+                                    : "View Verified Certificate"}
+                                </span>
+                              </button>
+                            )}
+                          </div>
+                        </motion.div>
                       )}
-                    </div>
+                    </AnimatePresence>
                   </div>
                 </div>
               );

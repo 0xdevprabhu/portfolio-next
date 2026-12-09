@@ -62,6 +62,7 @@ export function GitHubActivityCard({ initialData }: GitHubActivityCardProps) {
   const [data, setData] = useState<GitHubActivityData | null>(initialData ?? null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialData);
   const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
+  const [showFullMobileHeatmap, setShowFullMobileHeatmap] = useState(false);
 
   // Cache fetched year payloads in memory so toggling years is instantaneous
   const yearCacheRef = useRef<Record<string, GitHubActivityData>>(
@@ -101,52 +102,75 @@ export function GitHubActivityCard({ initialData }: GitHubActivityCardProps) {
     };
   }, [selectedYear]);
 
-  // Group contributions into Sun-Sat week columns + compute month label positions
-  const { weeks, monthLabels, dayByDate } = useMemo(() => {
-    const days = data?.contributions ?? [];
-    if (days.length === 0) {
-      return {
-        weeks: [] as (ContributionDay | null)[][],
-        monthLabels: [] as { label: string; colIndex: number }[],
-        dayByDate: new Map<string, ContributionDay>(),
-      };
-    }
-
-    const map = new Map<string, ContributionDay>();
-    for (const d of days) map.set(d.date, d);
-
-    const firstDate = new Date(`${days[0].date}T00:00:00Z`);
-    const leadingEmpty = firstDate.getUTCDay();
-
-    const padded: (ContributionDay | null)[] = [
-      ...Array.from({ length: leadingEmpty }, () => null),
-      ...days,
-    ];
-
-    const groupedWeeks: (ContributionDay | null)[][] = [];
-    for (let i = 0; i < padded.length; i += 7) {
-      const week = padded.slice(i, i + 7);
-      while (week.length < 7) week.push(null);
-      groupedWeeks.push(week);
-    }
-
-    const labels: { label: string; colIndex: number }[] = [];
-    let lastMonth = -1;
-
-    groupedWeeks.forEach((week, colIndex) => {
-      const firstValidDay = week.find((d) => d !== null);
-      if (!firstValidDay) return;
-      const monthIdx = parseInt(firstValidDay.date.split("-")[1], 10) - 1;
-      if (monthIdx !== lastMonth) {
-        if (labels.length === 0 || colIndex - labels[labels.length - 1].colIndex >= 3) {
-          labels.push({ label: MONTH_NAMES[monthIdx], colIndex });
-        }
-        lastMonth = monthIdx;
+  // Group contributions into Sun-Sat week columns + compute month label positions + Last 90 Days mobile slice
+  const { weeks, monthLabels, dayByDate, recentWeeks, recentCommits, recentActiveDays } =
+    useMemo(() => {
+      const days = data?.contributions ?? [];
+      if (days.length === 0) {
+        return {
+          weeks: [] as (ContributionDay | null)[][],
+          monthLabels: [] as { label: string; colIndex: number }[],
+          dayByDate: new Map<string, ContributionDay>(),
+          recentWeeks: [] as (ContributionDay | null)[][],
+          recentCommits: 0,
+          recentActiveDays: 0,
+        };
       }
-    });
 
-    return { weeks: groupedWeeks, monthLabels: labels, dayByDate: map };
-  }, [data]);
+      const map = new Map<string, ContributionDay>();
+      for (const d of days) map.set(d.date, d);
+
+      const firstDate = new Date(`${days[0].date}T00:00:00Z`);
+      const leadingEmpty = firstDate.getUTCDay();
+
+      const padded: (ContributionDay | null)[] = [
+        ...Array.from({ length: leadingEmpty }, () => null),
+        ...days,
+      ];
+
+      const groupedWeeks: (ContributionDay | null)[][] = [];
+      for (let i = 0; i < padded.length; i += 7) {
+        const week = padded.slice(i, i + 7);
+        while (week.length < 7) week.push(null);
+        groupedWeeks.push(week);
+      }
+
+      const labels: { label: string; colIndex: number }[] = [];
+      let lastMonth = -1;
+
+      groupedWeeks.forEach((week, colIndex) => {
+        const firstValidDay = week.find((d) => d !== null);
+        if (!firstValidDay) return;
+        const monthIdx = parseInt(firstValidDay.date.split("-")[1], 10) - 1;
+        if (monthIdx !== lastMonth) {
+          if (labels.length === 0 || colIndex - labels[labels.length - 1].colIndex >= 3) {
+            labels.push({ label: MONTH_NAMES[monthIdx], colIndex });
+          }
+          lastMonth = monthIdx;
+        }
+      });
+
+      const last13Weeks = groupedWeeks.slice(-13);
+      let commits90 = 0;
+      let active90 = 0;
+      for (const week of last13Weeks) {
+        for (const day of week) {
+          if (day && day.count > 0) {
+            commits90 += day.count;
+            active90 += 1;
+          }
+        }
+      }
+
+      return {
+        weeks: groupedWeeks,
+        monthLabels: labels,
+        dayByDate: map,
+        recentWeeks: last13Weeks,
+        recentCommits: commits90,
+        recentActiveDays: active90,
+      };
+    }, [data]);
 
   const getCellStyle = (level: 0 | 1 | 2 | 3 | 4): React.CSSProperties => {
     if (level === 0) {
@@ -377,9 +401,88 @@ export function GitHubActivityCard({ initialData }: GitHubActivityCardProps) {
         </div>
       </div>
 
-      {/* Authentic 53-Week × 7-Day Contribution Calendar (Event-Delegated Lightweight DOM) */}
+      {/* Contribution Calendar: Mobile Last-90-Day Compact Streak Card + Desktop Full 53-Week Grid */}
       <div className="relative z-10 p-4 rounded-2xl bg-[#0d1117] border border-slate-800/90 w-full max-w-full overflow-hidden">
-        <div className="w-full max-w-full overflow-x-auto pb-2">
+        {/* Mobile Header Toggle: 90-Day Compact Streak vs Full Year */}
+        <div className="flex sm:hidden items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/80">
+          <div className="min-w-0">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 block">
+              {showFullMobileHeatmap
+                ? "Full 53-Week Grid"
+                : selectedYear === "last"
+                  ? "Last 90 Days Streak"
+                  : `${selectedYear} • Final 90 Days`}
+            </span>
+            <span className="text-xs font-semibold text-slate-200">
+              {isLoading
+                ? "Syncing commits..."
+                : `${recentCommits} commits • ${recentActiveDays} active days`}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowFullMobileHeatmap((prev) => !prev)}
+            className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-mono font-bold text-slate-300 shrink-0"
+          >
+            {showFullMobileHeatmap ? "90d View" : "Full Year"}
+          </button>
+        </div>
+
+        {/* MOBILE: Compact Edge-to-Edge 90-Day (13-Week) Streak Grid (Zero Horizontal Scroll) */}
+        {!showFullMobileHeatmap && (
+          <div className="sm:hidden">
+            {isLoading ? (
+              <div className="h-[140px] rounded-xl bg-slate-900/60 flex items-center justify-center text-xs font-mono text-slate-500 animate-pulse">
+                Loading 90-day streak...
+              </div>
+            ) : recentWeeks.length === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-400">
+                Unable to load recent streak.
+              </div>
+            ) : (
+              <div
+                className="grid gap-1.5"
+                style={{
+                  gridTemplateColumns: `repeat(${recentWeeks.length}, minmax(0, 1fr))`,
+                }}
+                onClick={handleGridPointer}
+              >
+                {recentWeeks.map((week, wIdx) => (
+                  <div key={`m-week-${wIdx}`} className="flex flex-col gap-1.5">
+                    {week.map((day, dIdx) =>
+                      day ? (
+                        <button
+                          key={day.date}
+                          type="button"
+                          data-date={day.date}
+                          aria-label={`${day.count} contributions on ${formatDateReadable(day.date)}`}
+                          className={`w-full aspect-square rounded-[4px] transition-transform active:scale-90 ${
+                            hoveredDay?.date === day.date
+                              ? "ring-2 ring-white"
+                              : ""
+                          }`}
+                          style={getCellStyle(day.level)}
+                        />
+                      ) : (
+                        <div
+                          key={`m-empty-${wIdx}-${dIdx}`}
+                          className="w-full aspect-square"
+                        />
+                      )
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* DESKTOP (or Mobile Full-Year toggle): Authentic 53-Week × 7-Day Contribution Calendar */}
+        <div
+          className={`w-full max-w-full overflow-x-auto pb-2 ${
+            showFullMobileHeatmap ? "block" : "hidden sm:block"
+          }`}
+        >
           {isLoading ? (
             <div className="min-w-[680px] h-[118px] rounded-xl bg-slate-900/60 flex items-center justify-center text-xs font-mono text-slate-500 animate-pulse">
               Loading {selectedYear} contributions...

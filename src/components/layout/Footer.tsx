@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import { profileData } from "@/data/profile";
 import { useTheme } from "../theme/ThemeProvider";
 import { navigateToSection, subscribeScrollMetrics } from "@/lib/scrollSpy";
+import { WhatsAppIcon } from "../ui/BrandIcons";
+import wordmarkStyles from "./FooterWordmark.module.css";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -15,7 +18,7 @@ import {
   Linkedin,
   Mail,
   MapPin,
-  MessageCircle,
+  Moon,
   Send,
   Sparkles,
   Youtube,
@@ -50,8 +53,8 @@ const SOCIAL_TILES = [
     name: "WhatsApp",
     handle: "Quick Chat",
     href: "https://wa.me/919344095995",
-    Icon: MessageCircle,
-    accentClass: "group-hover:text-emerald-500",
+    Icon: WhatsAppIcon,
+    accentClass: "group-hover:text-[#25D366]",
   },
   {
     name: "Instagram",
@@ -75,6 +78,81 @@ const SOCIAL_TILES = [
     accentClass: "group-hover:text-sky-500",
   },
 ];
+
+const CURATED_TRIADS: Record<
+  string,
+  { light: [string, string, string]; dark: [string, string, string] }
+> = {
+  "ocean-blue": {
+    light: ["#0284c7", "#4f46e5", "#0d9488"],
+    dark: ["#38bdf8", "#818cf8", "#2dd4bf"],
+  },
+  "royal-purple": {
+    light: ["#7e22ce", "#db2777", "#2563eb"],
+    dark: ["#c084fc", "#f472b6", "#60a5fa"],
+  },
+  "emerald-green": {
+    light: ["#059669", "#0284c7", "#d97706"],
+    dark: ["#34d399", "#38bdf8", "#fbbf24"],
+  },
+  "sunset-orange": {
+    light: ["#ea580c", "#e11d48", "#7c3aed"],
+    dark: ["#fb923c", "#fb7185", "#a78bfa"],
+  },
+  "rose-pink": {
+    light: ["#e11d48", "#7e22ce", "#ea580c"],
+    dark: ["#fb7185", "#c084fc", "#fb923c"],
+  },
+  midnight: {
+    light: ["#4f46e5", "#0284c7", "#c026d3"],
+    dark: ["#818cf8", "#38bdf8", "#e879f9"],
+  },
+  monochrome: {
+    light: ["#334155", "#0284c7", "#059669"],
+    dark: ["#cbd5e1", "#38bdf8", "#34d399"],
+  },
+  "cyber-teal": {
+    light: ["#0d9488", "#2563eb", "#7c3aed"],
+    dark: ["#2dd4bf", "#60a5fa", "#c084fc"],
+  },
+};
+
+function hexToHue(hex: string): number | null {
+  const clean = hex.replace("#", "").trim();
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  if (d === 0) return 205;
+  let h = 0;
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+  else if (max === g) h = ((b - r) / d + 2) * 60;
+  else h = ((r - g) / d + 4) * 60;
+  return Math.round(h);
+}
+
+function getWordmarkTriad(
+  themeId: string,
+  primaryHex: string,
+  isDarkMode: boolean
+): [string, string, string] {
+  const preset = CURATED_TRIADS[themeId];
+  if (preset) {
+    return isDarkMode ? preset.dark : preset.light;
+  }
+
+  const baseHue = hexToHue(primaryHex) ?? 205;
+  const lum = isDarkMode ? 64 : 43;
+  const sat = isDarkMode ? 88 : 82;
+  return [
+    `hsl(${baseHue}, ${sat}%, ${lum}%)`,
+    `hsl(${(baseHue + 46) % 360}, ${sat}%, ${lum}%)`,
+    `hsl(${(baseHue + 185) % 360}, ${sat}%, ${lum}%)`,
+  ];
+}
 
 function BackToTopRingButton({
   primaryColor,
@@ -164,24 +242,37 @@ function BackToTopRingButton({
 }
 
 export function Footer() {
-  const { currentColorTheme } = useTheme();
+  const { currentColorTheme, isDarkMode } = useTheme();
   const currentYear = new Date().getFullYear();
 
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [istTime, setIstTime] = useState<string>("");
+  const [istStatus, setIstStatus] = useState<{
+    time: string;
+    isAwake: boolean;
+  }>({ time: "", isAwake: true });
 
   useEffect(() => {
     const updateClock = () => {
       try {
+        const now = new Date();
         const formatted = new Intl.DateTimeFormat("en-IN", {
           timeZone: "Asia/Kolkata",
           hour: "2-digit",
           minute: "2-digit",
           hour12: true,
-        }).format(new Date());
-        setIstTime(formatted);
+        }).format(now);
+
+        const hour24Str = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kolkata",
+          hour: "numeric",
+          hour12: false,
+        }).format(now);
+        const hour24 = parseInt(hour24Str, 10);
+        const isAwake = Number.isNaN(hour24) ? true : hour24 >= 8 && hour24 < 23;
+
+        setIstStatus({ time: formatted, isAwake });
       } catch {
-        setIstTime("IST");
+        setIstStatus({ time: "IST", isAwake: true });
       }
     };
 
@@ -213,9 +304,15 @@ export function Footer() {
     }
   };
 
+  const [c1, c2, c3] = getWordmarkTriad(
+    currentColorTheme.id,
+    currentColorTheme.primary,
+    isDarkMode
+  );
+
   return (
-    <footer className="contain-section relative pt-14 pb-28 lg:pb-10 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-white via-[#f8faff] to-[#eef2ff]/60 dark:from-slate-950 dark:via-slate-950 dark:to-[#030712] text-slate-600 dark:text-slate-400 w-full max-w-full overflow-hidden">
-      {/* Zero-blur CSS Radial Ambient Glow */}
+    <footer className="contain-section relative pt-14 pb-28 lg:pb-12 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-white via-[#f8faff] to-[#eef2ff]/60 dark:from-slate-950 dark:via-slate-950 dark:to-[#030712] text-slate-600 dark:text-slate-400 w-full max-w-full overflow-hidden">
+      {/* Subtle Top Ambient Glow (Bottom area kept spotless for Kinetic Wordmark) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div
           className="absolute -top-24 left-1/4 w-[420px] h-[240px] rounded-full opacity-15 dark:opacity-20"
@@ -223,21 +320,16 @@ export function Footer() {
             background: `radial-gradient(circle, ${currentColorTheme.accent} 0%, transparent 70%)`,
           }}
         />
-        <div
-          className="absolute bottom-0 right-1/4 w-[380px] h-[240px] rounded-full opacity-15"
-          style={{
-            background: `radial-gradient(circle, ${currentColorTheme.primary} 0%, transparent 70%)`,
-          }}
-        />
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10 space-y-10">
-        {/* Top Out-of-the-Box Studio CTA Banner */}
+        {/* Top Studio CTA Banner */}
         <div className="relative overflow-hidden rounded-[2rem] bg-white/95 dark:bg-slate-900/95 border border-slate-200/70 dark:border-slate-800 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.1)] p-6 sm:p-8 lg:p-10">
           <div
-            className="absolute top-0 inset-x-0 h-1"
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-15"
             style={{
-              background: `linear-gradient(90deg, ${currentColorTheme.accent}, ${currentColorTheme.primary}, ${currentColorTheme.dark})`,
+              background: `radial-gradient(circle, ${currentColorTheme.primary} 0%, transparent 70%)`,
             }}
           />
 
@@ -310,16 +402,35 @@ export function Footer() {
 
         {/* Middle Bento Architectural Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
+          {/* Identity & Live Sivakasi Local Time Status */}
           <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-black text-lg shadow-md shrink-0"
-                style={{
-                  background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary})`,
-                }}
-              >
-                P
+            <div className="flex items-center gap-3.5">
+              {/* Real Profile Avatar instead of generic 'P' box */}
+              <div className="relative shrink-0">
+                <div
+                  className="w-12 h-12 rounded-2xl p-[2px] shadow-md"
+                  style={{
+                    background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary})`,
+                  }}
+                >
+                  <div className="relative w-full h-full rounded-[14px] overflow-hidden bg-white dark:bg-slate-900">
+                    <Image
+                      src={profileData.avatar}
+                      alt={profileData.name}
+                      fill
+                      sizes="48px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                </div>
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-slate-950 ${
+                    istStatus.isAwake ? "bg-emerald-500" : "bg-amber-400"
+                  }`}
+                  title={istStatus.isAwake ? "Available in IST" : "Sleeping in IST"}
+                />
               </div>
+
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">
@@ -346,16 +457,36 @@ export function Footer() {
               fast, modern digital experiences engineered for real-world scale.
             </p>
 
+            {/* Location + Live IST Available/Sleeping Indicator */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs">
                 <MapPin className="w-3.5 h-3.5" style={{ color: currentColorTheme.primary }} />
                 <span>Sivakasi, TN, India</span>
               </span>
 
-              {istTime && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-mono font-medium text-slate-700 dark:text-slate-300 shadow-xs">
-                  <Clock className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>{istTime} IST</span>
+              {istStatus.time && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 shadow-xs">
+                  {istStatus.isAwake ? (
+                    <>
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                      </span>
+                      <Clock className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>{istStatus.time} IST</span>
+                      <span className="text-emerald-600 dark:text-emerald-400">
+                        &bull; Available
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="w-3.5 h-3.5 text-amber-500" />
+                      <span>{istStatus.time} IST</span>
+                      <span className="text-amber-600 dark:text-amber-400">
+                        &bull; Sleeping
+                      </span>
+                    </>
+                  )}
                 </span>
               )}
             </div>
@@ -420,7 +551,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Architectural Bar + Zero-Rerender Progress Back-to-Top Capsule */}
+        {/* Bottom Architectural Bar + Progress Back-to-Top Capsule */}
         <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1 text-xs text-slate-500 dark:text-slate-400">
             <p className="font-medium text-slate-700 dark:text-slate-300">
@@ -438,19 +569,120 @@ export function Footer() {
           />
         </div>
 
-        {/* Subtle Oversized Ambient Signature Watermark */}
+        {/* Oversized Studio Kinetic Wordmark (3-Color Theme-Synced Outline Trace + Micro Dot Grid) */}
         <div
-          className="pt-2 select-none pointer-events-none overflow-hidden text-center"
+          className="relative py-4 sm:py-6 select-none pointer-events-none overflow-hidden"
           aria-hidden="true"
         >
-          <span
-            className="block font-black tracking-[0.14em] text-3xl sm:text-6xl lg:text-[6.25rem] leading-none text-transparent bg-clip-text opacity-15"
-            style={{
-              backgroundImage: `linear-gradient(180deg, ${currentColorTheme.primary}, transparent)`,
-            }}
+          {/* Subtle Architectural Micro Dot-Grid (Zero hard box edges) */}
+          <div
+            className={`${wordmarkStyles.blueprintBackdrop} absolute inset-0`}
+            style={
+              {
+                "--dot-color": isDarkMode
+                  ? "rgba(248, 250, 252, 0.22)"
+                  : "rgba(15, 23, 42, 0.16)",
+              } as React.CSSProperties
+            }
+          />
+
+          <svg
+            viewBox="0 0 1200 155"
+            className="relative z-10 w-full h-auto max-w-6xl mx-auto overflow-visible"
           >
-            0XDEVPRABHU
-          </span>
+            <defs>
+              <linearGradient id="wordmarkFillA" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor={c1} stopOpacity={isDarkMode ? 0.56 : 0.52} />
+                <stop offset="100%" stopColor={c1} stopOpacity={isDarkMode ? 0.28 : 0.25} />
+              </linearGradient>
+              <linearGradient id="wordmarkFillB" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor={c2} stopOpacity={isDarkMode ? 0.56 : 0.52} />
+                <stop offset="100%" stopColor={c2} stopOpacity={isDarkMode ? 0.28 : 0.25} />
+              </linearGradient>
+              <linearGradient id="wordmarkFillC" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor={c3} stopOpacity={isDarkMode ? 0.56 : 0.52} />
+                <stop offset="100%" stopColor={c3} stopOpacity={isDarkMode ? 0.28 : 0.25} />
+              </linearGradient>
+            </defs>
+
+            {/* Layer 1: Bold Gradient Interior + Crisp 3-Color Base Outlines */}
+            <text
+              x="50%"
+              y="55%"
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize="116"
+              fontWeight="900"
+              letterSpacing="14"
+              fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+              strokeWidth="1.9"
+            >
+              <tspan
+                fill="url(#wordmarkFillA)"
+                stroke={c1}
+                strokeOpacity={isDarkMode ? 0.72 : 0.65}
+              >
+                0X
+              </tspan>
+              <tspan
+                fill="url(#wordmarkFillB)"
+                stroke={c2}
+                strokeOpacity={isDarkMode ? 0.72 : 0.65}
+              >
+                DEV
+              </tspan>
+              <tspan
+                fill="url(#wordmarkFillC)"
+                stroke={c3}
+                strokeOpacity={isDarkMode ? 0.72 : 0.65}
+              >
+                PRABHU
+              </tspan>
+            </text>
+
+            {/* Layer 2: Soft Neon Halo Tracing Each Segment */}
+            <text
+              x="50%"
+              y="55%"
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize="116"
+              fontWeight="900"
+              letterSpacing="14"
+              fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+              fill="none"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity={isDarkMode ? 0.45 : 0.36}
+              className={wordmarkStyles.traceBeamA}
+            >
+              <tspan stroke={c1}>0X</tspan>
+              <tspan stroke={c2}>DEV</tspan>
+              <tspan stroke={c3}>PRABHU</tspan>
+            </text>
+
+            {/* Layer 3: Sharp Luminous Running Laser Beams */}
+            <text
+              x="50%"
+              y="55%"
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize="116"
+              fontWeight="900"
+              letterSpacing="14"
+              fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+              fill="none"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={wordmarkStyles.traceBeamA}
+            >
+              <tspan stroke={c1}>0X</tspan>
+              <tspan stroke={c2}>DEV</tspan>
+              <tspan stroke={c3}>PRABHU</tspan>
+            </text>
+          </svg>
         </div>
       </div>
     </footer>

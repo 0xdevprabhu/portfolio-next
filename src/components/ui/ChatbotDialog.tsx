@@ -16,7 +16,7 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
     {
       id: "welcome",
       sender: "bot",
-      text: "Hi! I'm Prabhu's AI Assistant. Ask me anything about his skills, LAMP stack experience, or projects! 🚀",
+      text: "Hi! I'm Prabhu's AI Assistant. Ask me anything about his skills, LAMP stack experience, or projects!",
     },
   ]);
   const [inputValue, setInputValue] = useState("");
@@ -75,7 +75,7 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
     <div
       role="dialog"
       aria-label="AI Chat Assistant"
-      className="fixed bottom-36 lg:bottom-24 right-4 sm:right-6 z-50 w-[92vw] sm:w-[380px] h-[480px] rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100 animate-slideUp"
+      className="fixed bottom-20 inset-x-3 sm:inset-x-auto sm:right-6 lg:bottom-24 z-[70] w-auto sm:w-[380px] h-[min(68dvh,450px)] sm:h-[480px] rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100 animate-slideUp"
     >
       <div
         className="flex items-center justify-between px-4 py-3 text-white"

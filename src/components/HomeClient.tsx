@@ -2,8 +2,6 @@
 
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { engineeringInsightsData } from "@/data/insights";
 import { Navbar } from "@/components/layout/Navbar";
 import { BreadcrumbNav } from "@/components/ui/BreadcrumbNav";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -11,6 +9,7 @@ import { AboutSection } from "@/components/sections/AboutSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
+import { InsightsTickerSection } from "@/components/sections/InsightsTickerSection";
 import { CertificatesSection } from "@/components/sections/CertificatesSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Footer } from "@/components/layout/Footer";
@@ -42,6 +41,7 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
   }>({ fileUrl: null });
 
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
+  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
 
   const handleOpenCertificate = (
     fileUrlOrFiles: string | string[],
@@ -71,7 +71,10 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
 
   return (
     <div className="flex flex-col min-h-screen overflow-x-clip w-full max-w-full">
-      <Navbar />
+      <Navbar
+        onOpenResumePreview={() => setIsResumeModalOpen(true)}
+        onOpenChatbot={() => setIsChatbotOpen(true)}
+      />
 
       <main className="flex-grow w-full max-w-full overflow-x-clip">
         <BreadcrumbNav />
@@ -80,32 +83,7 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
         <SkillsSection initialGitHubData={initialGitHubData} />
         <ExperienceSection onOpenCertificatePreview={handleOpenCertificate} />
         <ProjectsSection />
-
-        {engineeringInsightsData[0] && (
-          <section className="contain-section max-w-5xl mx-auto px-4 sm:px-6 my-8">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-primary font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Latest Dev Insight &bull; {engineeringInsightsData[0].publishedAt}</span>
-                </div>
-                <Link
-                  href={`/insights/${engineeringInsightsData[0].slug}`}
-                  className="block text-sm sm:text-base font-bold text-slate-900 dark:text-white hover:text-primary transition-colors"
-                >
-                  {engineeringInsightsData[0].title}
-                </Link>
-              </div>
-              <Link
-                href="/insights"
-                className="text-xs font-mono font-semibold text-primary hover:underline shrink-0"
-              >
-                All Notes ({engineeringInsightsData.length}) &rarr;
-              </Link>
-            </div>
-          </section>
-        )}
-
+        <InsightsTickerSection />
         <CertificatesSection onOpenCertificatePreview={handleOpenCertificate} />
         <ContactSection />
       </main>
@@ -131,7 +109,10 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
         />
       )}
 
-      <ChatbotWidget />
+      <ChatbotWidget
+        isOpen={isChatbotOpen}
+        onOpenChange={setIsChatbotOpen}
+      />
     </div>
   );
 }

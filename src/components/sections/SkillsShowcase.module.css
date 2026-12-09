@@ -1,0 +1,69 @@
+/* Scoped Dual-Direction Tech Stack Marquee Ribbons */
+
+.marqueeMask {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.marqueeTrackLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  animation: skillsMarqueeLeft 38s linear infinite;
+  will-change: transform;
+}
+
+.marqueeTrackRight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  animation: skillsMarqueeRight 42s linear infinite;
+  will-change: transform;
+}
+
+.marqueeMask:hover .marqueeTrackLeft,
+.marqueeMask:hover .marqueeTrackRight {
+  animation-play-state: paused;
+}
+
+@keyframes skillsMarqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes skillsMarqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrackLeft,
+  .marqueeTrackRight {
+    animation: none;
+  }
+}

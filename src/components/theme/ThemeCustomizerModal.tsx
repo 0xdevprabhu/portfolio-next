@@ -34,21 +34,14 @@ export function ThemeCustomizerModal() {
       role="dialog"
       aria-modal="true"
       aria-label="Theme Customizer"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-5 bg-slate-950/65 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-2.5 sm:p-5 bg-slate-950/65 backdrop-blur-sm animate-fadeIn"
       onClick={() => setIsThemeCustomizerOpen(false)}
     >
       <div
-        className="relative w-full max-w-md md:max-w-3xl lg:max-w-4xl rounded-[24px] sm:rounded-[28px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.4)] max-h-[88vh] sm:max-h-[90vh] flex flex-col text-slate-900 dark:text-slate-100 overflow-hidden"
+        className="relative w-full max-w-md md:max-w-3xl lg:max-w-4xl rounded-[22px] sm:rounded-[28px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.4)] max-h-[82dvh] sm:max-h-[90vh] flex flex-col text-slate-900 dark:text-slate-100 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className="h-1 w-full shrink-0"
-          style={{
-            background: `linear-gradient(90deg, ${currentColorTheme.accent}, ${currentColorTheme.primary}, ${currentColorTheme.dark})`,
-          }}
-        />
-
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+        <div className="flex items-center justify-between px-3.5 py-2.5 sm:px-6 sm:py-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div
               className="w-9 h-9 sm:w-10 sm:h-10 rounded-[14px] flex items-center justify-center text-white shadow-md shrink-0"
@@ -273,7 +266,7 @@ export function ThemeCustomizerModal() {
                         >
                           {isSelected && <Check className="h-3 w-3" />}
                         </span>
-                        <span className="text-[11.5px] sm:text-xs font-semibold text-slate-800 dark:text-slate-100 leading-tight">
+                        <span className="text-[11px] sm:text-xs font-semibold text-slate-800 dark:text-slate-100 leading-tight truncate">
                           {theme.name}
                         </span>
                       </button>
@@ -348,7 +341,7 @@ export function ThemeCustomizerModal() {
           </div>
         </div>
 
-        <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 flex items-center gap-2.5 shrink-0">
+        <div className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={randomizeTheme}

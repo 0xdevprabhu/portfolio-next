@@ -1,0 +1,97 @@
+/* Scoped 3D Magnetic Parallax Stage & Mobile Tech Marquee */
+
+.parallaxStage {
+  --mx: 0;
+  --my: 0;
+  --rx: 0deg;
+  --ry: 0deg;
+  perspective: 1100px;
+}
+
+.parallaxBack {
+  transform: translate3d(calc(var(--mx) * -10px), calc(var(--my) * -10px), 0);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.parallaxMid {
+  transform: translate3d(calc(var(--mx) * 8px), calc(var(--my) * 8px), 0)
+    rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.parallaxFrontA {
+  transform: translate3d(calc(var(--mx) * 18px), calc(var(--my) * 18px), 0)
+    rotate(-6deg);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.parallaxFrontB {
+  transform: translate3d(calc(var(--mx) * 24px), calc(var(--my) * 20px), 0)
+    rotate(2deg);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.parallaxFrontC {
+  transform: translate3d(calc(var(--mx) * 28px), calc(var(--my) * 26px), 0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Mobile Auto-Scrolling Tech Marquee */
+.mobileMarqueeWrap {
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.mobileMarqueeTrack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  animation: heroTechMarquee 22s linear infinite;
+  will-change: transform;
+}
+
+.mobileMarqueeWrap:hover .mobileMarqueeTrack {
+  animation-play-state: paused;
+}
+
+@keyframes heroTechMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallaxBack,
+  .parallaxMid,
+  .parallaxFrontA,
+  .parallaxFrontB,
+  .parallaxFrontC {
+    transform: none !important;
+  }
+  .mobileMarqueeTrack {
+    animation: none;
+  }
+}

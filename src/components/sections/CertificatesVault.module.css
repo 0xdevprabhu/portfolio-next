@@ -1,0 +1,78 @@
+/* Scoped 3D Holographic Foil & Apple Wallet Pass Effects */
+
+.holoCard {
+  --rx: 0deg;
+  --ry: 0deg;
+  --px: 50%;
+  --py: 50%;
+  --holo-opacity: 0;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
+  will-change: transform;
+}
+
+.holoCard:hover {
+  --holo-opacity: 1;
+}
+
+/* Iridescent Rainbow Foil Sheen following mouse position */
+.holoFoilLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  opacity: var(--holo-opacity);
+  transition: opacity 0.25s ease;
+  background-image:
+    radial-gradient(
+      340px circle at var(--px) var(--py),
+      rgba(255, 255, 255, 0.32),
+      transparent 55%
+    ),
+    linear-gradient(
+      118deg,
+      transparent 16%,
+      rgba(56, 189, 248, 0.22) 32%,
+      rgba(168, 85, 247, 0.22) 44%,
+      rgba(251, 191, 36, 0.22) 55%,
+      rgba(52, 211, 153, 0.22) 66%,
+      transparent 82%
+    );
+  background-size: 100% 100%, 220% 220%;
+  background-position:
+    0 0,
+    calc(100% - var(--px)) calc(100% - var(--py));
+  mix-blend-mode: soft-light;
+}
+
+:global(.dark) .holoFoilLayer {
+  mix-blend-mode: screen;
+  opacity: calc(var(--holo-opacity) * 0.72);
+}
+
+/* Subtle Micro-Stripe Security Texture */
+.holoMicroPattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 24;
+  opacity: calc(var(--holo-opacity) * 0.38);
+  transition: opacity 0.25s ease;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holoCard {
+    transform: none !important;
+    transition: box-shadow 0.2s ease;
+  }
+}

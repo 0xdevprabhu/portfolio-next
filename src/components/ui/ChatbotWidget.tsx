@@ -10,16 +10,36 @@ const ChatbotDialog = dynamic(
   { ssr: false }
 );
 
-export function ChatbotWidget() {
+interface ChatbotWidgetProps {
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function ChatbotWidget({
+  isOpen: controlledOpen,
+  onOpenChange,
+}: ChatbotWidgetProps = {}) {
   const { currentColorTheme } = useTheme();
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+
+  const isControlled = typeof controlledOpen === "boolean";
+  const isOpen = isControlled ? controlledOpen : internalOpen;
+
+  const setOpen = (next: boolean) => {
+    if (!isControlled) {
+      setInternalOpen(next);
+    }
+    onOpenChange?.(next);
+  };
 
   return (
     <>
+      {/* Desktop Floating AI Assistant Trigger (Mobile accesses AI Chat via Thumb-Zone Radial Fan-Out) */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        type="button"
+        onClick={() => setOpen(!isOpen)}
         aria-label="Toggle AI Assistant"
-        className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full text-white shadow-xl transition-transform duration-200 hover:scale-110 active:scale-95 group focus:outline-none focus:ring-4 focus:ring-primary/40"
+        className="hidden lg:flex fixed bottom-6 right-6 z-40 h-12 w-12 items-center justify-center rounded-full text-white shadow-xl transition-transform duration-200 hover:scale-110 active:scale-95 group focus:outline-none focus:ring-4 focus:ring-primary/40"
         style={{
           backgroundColor: currentColorTheme.primary,
           boxShadow: `0 8px 25px ${currentColorTheme.primary}66`,
@@ -32,7 +52,7 @@ export function ChatbotWidget() {
         )}
       </button>
 
-      {isOpen && <ChatbotDialog onClose={() => setIsOpen(false)} />}
+      {isOpen && <ChatbotDialog onClose={() => setOpen(false)} />}
     </>
   );
 }
