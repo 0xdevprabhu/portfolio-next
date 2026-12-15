@@ -29,6 +29,7 @@ import { useTheme } from "../theme/ThemeProvider";
 
 interface HeroSectionProps {
   onOpenResumePreview: () => void;
+  onOpenPhotoPreview?: () => void;
 }
 
 interface TechPreviewItem {
@@ -187,7 +188,7 @@ function MiniDeveloperLaptop({ accentColor }: { accentColor: string }) {
   );
 }
 
-export function HeroSection({ onOpenResumePreview }: HeroSectionProps) {
+export function HeroSection({ onOpenResumePreview, onOpenPhotoPreview }: HeroSectionProps) {
   const { currentColorTheme, isFastTrack, isDarkMode } = useTheme();
   const [activePersonaId, setActivePersonaId] = useState<PersonaId>("fullstack");
   const stageRef = useRef<HTMLDivElement>(null);
@@ -275,7 +276,13 @@ export function HeroSection({ onOpenResumePreview }: HeroSectionProps) {
             <div className="flex items-center gap-3.5">
               {/* Crisp Mobile Avatar with Live Pulse */}
               <div className="relative shrink-0">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-0.5 bg-gradient-to-br from-white to-slate-200 dark:from-slate-800 dark:to-slate-900 shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700">
+                <button
+                  type="button"
+                  onClick={() => onOpenPhotoPreview?.()}
+                  aria-label={`View ${profileData.name} full-size portrait`}
+                  title="Tap to view portrait"
+                  className="block group w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-0.5 bg-gradient-to-br from-white to-slate-200 dark:from-slate-800 dark:to-slate-900 shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700 cursor-pointer transition-transform duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
                   <div className="relative w-full h-full rounded-[14px] overflow-hidden bg-slate-100 dark:bg-slate-800">
                     <PortfolioImage
                       src={profileData.avatar}
@@ -283,11 +290,12 @@ export function HeroSection({ onOpenResumePreview }: HeroSectionProps) {
                       fill
                       priority
                       sizes="80px"
-                      className="object-cover object-top scale-105"
+                      className="object-cover object-top scale-105 transition-transform duration-300 group-hover:scale-110"
                     />
+                    <span aria-hidden="true" className="shine-sweep-soft pointer-events-none" />
                   </div>
-                </div>
-                <span className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5">
+                </button>
+                <span className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5 pointer-events-none">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white dark:border-slate-900" />
                 </span>
@@ -380,13 +388,14 @@ export function HeroSection({ onOpenResumePreview }: HeroSectionProps) {
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Link
                 href="#projects"
-                className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white shadow-md active:scale-[0.98] transition-transform"
+                className="relative overflow-hidden flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white shadow-md active:scale-[0.98] transition-transform"
                 style={{
                   background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary}, ${currentColorTheme.dark})`,
                 }}
               >
-                <span>View Work</span>
-                <ArrowRight className="w-4 h-4" />
+                <span aria-hidden="true" className="shine-sweep pointer-events-none" />
+                <span className="relative z-10">View Work</span>
+                <ArrowRight className="relative z-10 w-4 h-4" />
               </Link>
 
               <div
@@ -606,14 +615,15 @@ export function HeroSection({ onOpenResumePreview }: HeroSectionProps) {
             <div className="mt-7 flex flex-wrap items-center justify-start gap-3">
               <Link
                 href="#projects"
-                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-[15px] font-bold text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                className="relative overflow-hidden group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-[15px] font-bold text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                 style={{
                   background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary}, ${currentColorTheme.dark})`,
                   boxShadow: `0 12px 26px -6px ${currentColorTheme.glow}`,
                 }}
               >
-                <span>View My Projects</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <span aria-hidden="true" className="shine-sweep pointer-events-none" />
+                <span className="relative z-10">View My Projects</span>
+                <ArrowRight className="relative z-10 w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
 
               <div
@@ -718,8 +728,12 @@ export function HeroSection({ onOpenResumePreview }: HeroSectionProps) {
               </div>
 
               {/* Mid Depth Layer: Center Circular Portrait */}
-              <div
-                className={`${styles.parallaxMid} relative z-10 w-[16.5rem] h-[16.5rem] xl:w-[18rem] xl:h-[18rem] rounded-full p-1.5 bg-white dark:bg-slate-900 shadow-[0_24px_55px_-12px_rgba(15,23,42,0.28)] ring-2 ring-white/90 dark:ring-slate-700/70`}
+              <button
+                type="button"
+                onClick={() => onOpenPhotoPreview?.()}
+                aria-label={`View ${profileData.name} full-size portrait`}
+                title="Click to view full-size portrait"
+                className={`${styles.parallaxMid} block text-left group cursor-pointer relative z-10 w-[16.5rem] h-[16.5rem] xl:w-[18rem] xl:h-[18rem] rounded-full p-1.5 bg-white dark:bg-slate-900 shadow-[0_24px_55px_-12px_rgba(15,23,42,0.28)] ring-2 ring-white/90 dark:ring-slate-700/70 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary active:scale-[0.98] transition-transform duration-200`}
               >
                 <div className="relative w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                   <PortfolioImage
@@ -728,8 +742,9 @@ export function HeroSection({ onOpenResumePreview }: HeroSectionProps) {
                     fill
                     priority
                     sizes="(max-width: 1280px) 264px, 288px"
-                    className="object-cover object-top scale-[1.09]"
+                    className="object-cover object-top scale-[1.09] transition-transform duration-300 group-hover:scale-[1.12]"
                   />
+                  <span aria-hidden="true" className="shine-sweep-soft pointer-events-none" />
                   <div
                     className="absolute inset-x-0 bottom-0 h-10 pointer-events-none"
                     style={{
@@ -739,7 +754,7 @@ export function HeroSection({ onOpenResumePreview }: HeroSectionProps) {
                     }}
                   />
                 </div>
-              </div>
+              </button>
 
               {/* Front Depth Layer A: Top-Left Morphing Mantra Card */}
               <div

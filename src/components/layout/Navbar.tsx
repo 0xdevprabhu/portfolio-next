@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
 import { profileData } from "@/data/profile";
 import { useTheme } from "../theme/ThemeProvider";
 import { CommandPaletteModal } from "../ui/CommandPaletteModal";
@@ -25,7 +24,6 @@ import {
   Send,
   Command,
   Plus,
-  X,
   Bot,
   FileText,
   Sun,
@@ -64,9 +62,10 @@ const SECTION_DISPLAY_LABELS: Record<SectionId, string> = {
 interface NavbarProps {
   onOpenResumePreview?: () => void;
   onOpenChatbot?: () => void;
+  onOpenPhotoPreview?: () => void;
 }
 
-export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {}) {
+export function Navbar({ onOpenResumePreview, onOpenChatbot, onOpenPhotoPreview }: NavbarProps = {}) {
   const {
     currentColorTheme,
     isDarkMode,
@@ -131,11 +130,44 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
 
   const radialActions = [
     {
+      id: "fan-theme",
+      label: "Theme Studio",
+      Icon: Palette,
+      x: -146,
+      y: -60,
+      onClick: () => {
+        setIsFanOpen(false);
+        setIsThemeCustomizerOpen(true);
+      },
+    },
+    {
+      id: "fan-dark",
+      label: isDarkMode ? "Light Mode" : "Dark Mode",
+      Icon: isDarkMode ? Sun : Moon,
+      x: -112,
+      y: -106,
+      onClick: () => {
+        toggleDarkMode();
+        setIsFanOpen(false);
+      },
+    },
+    {
+      id: "fan-ai",
+      label: "AI Chat",
+      Icon: Bot,
+      x: -62,
+      y: -151,
+      onClick: () => {
+        setIsFanOpen(false);
+        onOpenChatbot?.();
+      },
+    },
+    {
       id: "fan-resume",
       label: "Resume PDF",
       Icon: FileText,
       x: 0,
-      y: -178,
+      y: -196,
       onClick: () => {
         setIsFanOpen(false);
         if (onOpenResumePreview) {
@@ -143,39 +175,6 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
         } else {
           window.open(profileData.resumePath, "_blank", "noopener,noreferrer");
         }
-      },
-    },
-    {
-      id: "fan-ai",
-      label: "AI Chat",
-      Icon: Bot,
-      x: -54,
-      y: -130,
-      onClick: () => {
-        setIsFanOpen(false);
-        onOpenChatbot?.();
-      },
-    },
-    {
-      id: "fan-dark",
-      label: isDarkMode ? "Light Mode" : "Dark Mode",
-      Icon: isDarkMode ? Sun : Moon,
-      x: -102,
-      y: -78,
-      onClick: () => {
-        toggleDarkMode();
-        setIsFanOpen(false);
-      },
-    },
-    {
-      id: "fan-theme",
-      label: "Theme Studio",
-      Icon: Palette,
-      x: -132,
-      y: -18,
-      onClick: () => {
-        setIsFanOpen(false);
-        setIsThemeCustomizerOpen(true);
       },
     },
   ];
@@ -192,13 +191,15 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
       >
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo / Brand + Live Section Telemetry */}
-          <Link
-            href="#home"
-            onClick={(e) => handleSectionNavigate(e, "#home")}
-            className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none shrink-0"
-          >
-            <div className="relative shrink-0">
-              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-xs transition-transform duration-300 group-hover:scale-105 overflow-hidden">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenPhotoPreview?.()}
+              aria-label={`View ${profileData.name} full-size portrait`}
+              title="Tap to view portrait"
+              className="relative shrink-0 group cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95 transition-transform duration-200"
+            >
+              <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-xs transition-transform duration-300 group-hover:scale-105 overflow-hidden">
                 <Image
                   src={profileData.avatar}
                   alt={profileData.name}
@@ -207,18 +208,23 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
                   priority
                   className="w-full h-full object-cover object-top"
                 />
+                <span aria-hidden="true" className="shine-sweep-soft" />
               </div>
 
               <span
-                className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3"
+                className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 pointer-events-none"
                 title="Available for Opportunities"
               >
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white dark:border-slate-900" />
               </span>
-            </div>
+            </button>
 
-            <div className="flex flex-col">
+            <Link
+              href="#home"
+              onClick={(e) => handleSectionNavigate(e, "#home")}
+              className="flex flex-col group focus:outline-none"
+            >
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap">
                   Prabhu P.
@@ -284,8 +290,8 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
                   </span>
                 )}
               </div>
-            </div>
-          </Link>
+            </Link>
+          </div>
 
           {/* Desktop Top Nav — Crisp Fixed-Icon Width-Expanding Pill */}
           <nav
@@ -304,7 +310,7 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
                   onClick={(e) => handleSectionNavigate(e, link.href)}
                   aria-label={link.label}
                   title={link.label}
-                  className={`flex items-center justify-center rounded-full py-2 text-xs transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] select-none ${
+                  className={`relative overflow-hidden flex items-center justify-center rounded-full py-2 text-xs transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] select-none ${
                     isActive
                       ? "px-4 text-white font-semibold scale-[1.03]"
                       : "px-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80 hover:scale-105"
@@ -318,6 +324,7 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
                       : undefined
                   }
                 >
+                  {isActive && <span aria-hidden="true" className="shine-sweep" />}
                   <Icon
                     className={`h-4 w-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                       isActive ? "scale-110" : "scale-100"
@@ -374,37 +381,35 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
             <a
               href="#contact"
               onClick={(e) => handleSectionNavigate(e, "#contact")}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#070b2b] hover:bg-[#11194d] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 text-xs sm:text-[13px] font-bold shadow-[0_6px_18px_-4px_rgba(7,11,43,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-95 whitespace-nowrap shrink-0"
+              className="relative overflow-hidden inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#070b2b] hover:bg-[#11194d] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 text-xs sm:text-[13px] font-bold shadow-[0_6px_18px_-4px_rgba(7,11,43,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-95 whitespace-nowrap shrink-0"
             >
-              <span>Let&apos;s Talk</span>
-              <Send className="h-3.5 w-3.5 shrink-0" />
+              <span aria-hidden="true" className="shine-sweep shine-sweep-invert" />
+              <span className="relative z-10">Let&apos;s Talk</span>
+              <Send className="relative z-10 h-3.5 w-3.5 shrink-0" />
             </a>
           </div>
         </div>
       </header>
 
-      {/* Backdrop for Mobile Radial Fan-Out */}
-      <AnimatePresence>
-        {isFanOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            onClick={() => setIsFanOpen(false)}
-            className="lg:hidden fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[2px]"
-            aria-hidden="true"
-          />
-        )}
-      </AnimatePresence>
+      {/* Zero-blur Lightweight Backdrop for Mobile Quick Actions (GPU opacity-only, zero scroll re-blur lag) */}
+      <div
+        onClick={() => setIsFanOpen(false)}
+        aria-hidden="true"
+        className={`lg:hidden fixed inset-0 z-30 bg-slate-950/45 transition-opacity duration-150 ease-out ${
+          isFanOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
+        }`}
+      />
 
-      {/* ================= MOBILE: Thumb-Zone Magnetic Island (5 Core Icons + Radial Quick Actions) ================= */}
+      {/* ================= MOBILE: Thumb-Zone Magnetic Island (GPU-Only 120fps Transitions) ================= */}
       <div className="lg:hidden fixed bottom-3.5 inset-x-0 px-3 z-40 pointer-events-none flex items-center justify-center gap-2.5">
-        {/* 5 Core Navigation Island */}
+        {/* 5 Core Navigation Island — Crisp opaque frosted surface (no heavy blur-md repaint cost) */}
         <nav
           aria-label="Mobile Navigation"
-          className="bg-white/92 dark:bg-slate-900/92 backdrop-blur-md rounded-full border border-slate-200/85 dark:border-slate-700/80 ring-1 ring-white/60 dark:ring-white/10 shadow-[0_14px_34px_-8px_rgba(15,23,42,0.22)] px-2 py-1.5 flex items-center gap-1 pointer-events-auto"
+          className="relative overflow-hidden bg-white/[0.96] dark:bg-slate-900/[0.96] rounded-full border border-slate-200/90 dark:border-slate-700/80 ring-1 ring-white/60 dark:ring-white/10 shadow-[0_10px_28px_-8px_rgba(15,23,42,0.22)] px-2 py-1.5 flex items-center gap-1 pointer-events-auto"
         >
+          <span aria-hidden="true" className="shine-sweep-soft opacity-40 pointer-events-none" />
           {mobileCoreLinks.map((link) => {
             const Icon = link.icon;
             const sectionId = link.href.substring(1);
@@ -414,106 +419,111 @@ export function Navbar({ onOpenResumePreview, onOpenChatbot }: NavbarProps = {})
               (sectionId === "projects" && activeSection === "certifications");
 
             return (
-              <motion.a
+              <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleSectionNavigate(e, link.href)}
                 aria-label={link.label}
-                whileTap={{ scale: 0.86 }}
-                transition={{ type: "spring", stiffness: 500, damping: 24 }}
-                className="relative flex flex-col items-center justify-center w-12 h-11 rounded-full select-none focus:outline-none"
+                className="relative flex flex-col items-center justify-center w-12 h-11 rounded-full select-none focus:outline-none active:scale-90 transition-transform duration-150"
               >
-                <span
-                  className={`flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 ${
-                    isActive
-                      ? "text-white scale-105"
-                      : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                  style={
-                    isActive
-                      ? {
-                          backgroundColor: currentColorTheme.primary,
-                          boxShadow: `0 0 0 3px ${currentColorTheme.primary}26, 0 8px 18px -4px ${currentColorTheme.primary}85`,
-                        }
-                      : undefined
-                  }
-                >
-                  <Icon className="h-[17px] w-[17px]" />
+                {/* GPU-Only Active Pill Layer (animates transform & opacity only — zero box-shadow/layout repaint) */}
+                <span className="relative flex items-center justify-center w-9 h-9">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full overflow-hidden transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform"
+                    style={{
+                      backgroundColor: currentColorTheme.primary,
+                      transform: isActive ? "scale(1)" : "scale(0.6)",
+                      opacity: isActive ? 1 : 0,
+                      boxShadow: `0 6px 14px -3px ${currentColorTheme.primary}80`,
+                    }}
+                  >
+                    {isActive && <span className="shine-sweep" />}
+                  </span>
+                  <Icon
+                    className={`relative z-10 h-[17px] w-[17px] transition-colors duration-150 ${
+                      isActive
+                        ? "text-white"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  />
                 </span>
 
-                {/* Subtle Micro Glow Dot */}
+                {/* GPU-Only Micro Indicator Dot (scaleX instead of width layout change) */}
                 <span
-                  className={`mt-0.5 h-1 rounded-full transition-all duration-200 ${
-                    isActive ? "w-3 opacity-100" : "w-1 opacity-0"
-                  }`}
-                  style={
-                    isActive
-                      ? { backgroundColor: currentColorTheme.primary }
-                      : undefined
-                  }
+                  aria-hidden="true"
+                  className="mt-0.5 w-3 h-1 rounded-full transition-[transform,opacity] duration-200 ease-out will-change-transform"
+                  style={{
+                    backgroundColor: currentColorTheme.primary,
+                    transform: isActive ? "scaleX(1)" : "scaleX(0.25)",
+                    opacity: isActive ? 1 : 0,
+                  }}
                 />
-              </motion.a>
+              </a>
             );
           })}
         </nav>
 
-        {/* Bottom-Right Thumb-Reach Radial Quick Actions Menu */}
+        {/* Bottom-Right Thumb-Reach Radial Arc Menu (Clears Nav Bar Cleanly, Pure GPU Transform/Opacity) */}
         <div className="relative pointer-events-auto shrink-0">
-          <AnimatePresence>
-            {isFanOpen &&
-              radialActions.map((act, idx) => {
-                const Icon = act.Icon;
-                return (
-                  <motion.button
-                    key={act.id}
-                    type="button"
-                    aria-label={act.label}
-                    onClick={act.onClick}
-                    initial={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
-                    animate={{ opacity: 1, x: act.x, y: act.y, scale: 1 }}
-                    exit={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 420,
-                      damping: 26,
-                      delay: idx * 0.03,
-                    }}
-                    whileTap={{ scale: 0.88 }}
-                    className="absolute bottom-0 right-0 flex items-center gap-2 group focus:outline-none"
-                  >
-                    <span className="px-2.5 py-1 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-[10px] font-bold shadow-md whitespace-nowrap">
-                      {act.label}
-                    </span>
-                    <span
-                      className="w-11 h-11 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center"
-                      style={{ color: currentColorTheme.primary }}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </span>
-                  </motion.button>
-                );
-              })}
-          </AnimatePresence>
+          {radialActions.map((act, idx) => {
+            const Icon = act.Icon;
+            return (
+              <button
+                key={act.id}
+                type="button"
+                tabIndex={isFanOpen ? 0 : -1}
+                aria-hidden={!isFanOpen}
+                aria-label={act.label}
+                onClick={act.onClick}
+                style={{
+                  transform: isFanOpen
+                    ? `translate3d(${act.x}px, ${act.y}px, 0) scale(1)`
+                    : "translate3d(0, 0, 0) scale(0.5)",
+                  opacity: isFanOpen ? 1 : 0,
+                  transitionProperty: "transform, opacity",
+                  transitionDuration: isFanOpen ? "240ms" : "150ms",
+                  transitionTimingFunction: isFanOpen
+                    ? "cubic-bezier(0.34, 1.56, 0.64, 1)"
+                    : "ease-in",
+                  transitionDelay: isFanOpen ? `${idx * 24}ms` : "0ms",
+                }}
+                className={`absolute bottom-0 right-0 flex items-center gap-2 focus:outline-none active:scale-95 will-change-transform ${
+                  isFanOpen ? "pointer-events-auto" : "pointer-events-none"
+                }`}
+              >
+                <span className="px-2.5 py-1 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-[11px] font-bold shadow-md whitespace-nowrap">
+                  {act.label}
+                </span>
+                <span
+                  className="w-11 h-11 rounded-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 shadow-lg flex items-center justify-center shrink-0"
+                  style={{ color: currentColorTheme.primary }}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+              </button>
+            );
+          })}
 
-          <motion.button
+          <button
             type="button"
             onClick={() => setIsFanOpen((prev) => !prev)}
-            whileTap={{ scale: 0.88 }}
             aria-expanded={isFanOpen}
             aria-label={isFanOpen ? "Close Quick Actions" : "Open Quick Actions"}
-            className="relative z-10 w-12 h-12 rounded-full text-white shadow-[0_12px_28px_-6px_rgba(15,23,42,0.35)] flex items-center justify-center focus:outline-none"
+            className="relative z-10 overflow-hidden w-12 h-12 rounded-full text-white shadow-[0_10px_24px_-6px_rgba(15,23,42,0.32)] flex items-center justify-center focus:outline-none active:scale-90 transition-transform duration-150"
             style={{
               background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary})`,
-              boxShadow: `0 0 0 3px ${currentColorTheme.primary}25, 0 12px 26px -6px ${currentColorTheme.primary}80`,
+              boxShadow: `0 0 0 3px ${currentColorTheme.primary}25, 0 10px 24px -6px ${currentColorTheme.primary}75`,
             }}
           >
-            <motion.span
-              animate={{ rotate: isFanOpen ? 90 : 0 }}
-              transition={{ type: "spring", stiffness: 400, damping: 24 }}
-            >
-              {isFanOpen ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-            </motion.span>
-          </motion.button>
+            <span aria-hidden="true" className="shine-sweep" />
+            <Plus
+              className="relative z-10 w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform"
+              style={{
+                transform: isFanOpen ? "rotate(45deg)" : "rotate(0deg)",
+              }}
+            />
+          </button>
         </div>
       </div>
 

@@ -241,7 +241,11 @@ function BackToTopRingButton({
   );
 }
 
-export function Footer() {
+interface FooterProps {
+  onOpenPhotoPreview?: () => void;
+}
+
+export function Footer({ onOpenPhotoPreview }: FooterProps = {}) {
   const { currentColorTheme, isDarkMode } = useTheme();
   const currentYear = new Date().getFullYear();
 
@@ -407,8 +411,12 @@ export function Footer() {
             <div className="flex items-center gap-3.5">
               {/* Real Profile Avatar instead of generic 'P' box */}
               <div className="relative shrink-0">
-                <div
-                  className="w-12 h-12 rounded-2xl p-[2px] shadow-md"
+                <button
+                  type="button"
+                  onClick={() => onOpenPhotoPreview?.()}
+                  aria-label={`View ${profileData.name} full-size portrait`}
+                  title="Tap to view portrait"
+                  className="block w-12 h-12 rounded-2xl p-[2px] shadow-md cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   style={{
                     background: `linear-gradient(135deg, ${currentColorTheme.accent}, ${currentColorTheme.primary})`,
                   }}
@@ -421,8 +429,9 @@ export function Footer() {
                       sizes="48px"
                       className="object-cover object-top"
                     />
+                    <span aria-hidden="true" className="shine-sweep-soft pointer-events-none" />
                   </div>
-                </div>
+                </button>
                 <span
                   className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-slate-950 ${
                     istStatus.isAwake ? "bg-emerald-500" : "bg-amber-400"

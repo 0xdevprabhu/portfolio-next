@@ -28,6 +28,11 @@ const ResumeModal = dynamic(
   { ssr: false }
 );
 
+const ProfilePhotoOverlay = dynamic(
+  () => import("@/components/ui/ProfilePhotoOverlay").then((m) => m.ProfilePhotoOverlay),
+  { ssr: false }
+);
+
 interface HomeClientProps {
   initialGitHubData?: GitHubActivityData;
 }
@@ -42,6 +47,7 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
 
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
+  const [isPhotoOverlayOpen, setIsPhotoOverlayOpen] = useState(false);
 
   const handleOpenCertificate = (
     fileUrlOrFiles: string | string[],
@@ -74,11 +80,15 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
       <Navbar
         onOpenResumePreview={() => setIsResumeModalOpen(true)}
         onOpenChatbot={() => setIsChatbotOpen(true)}
+        onOpenPhotoPreview={() => setIsPhotoOverlayOpen(true)}
       />
 
       <main className="flex-grow w-full max-w-full overflow-x-clip">
         <BreadcrumbNav />
-        <HeroSection onOpenResumePreview={() => setIsResumeModalOpen(true)} />
+        <HeroSection
+          onOpenResumePreview={() => setIsResumeModalOpen(true)}
+          onOpenPhotoPreview={() => setIsPhotoOverlayOpen(true)}
+        />
         <AboutSection onOpenResumePreview={() => setIsResumeModalOpen(true)} />
         <SkillsSection initialGitHubData={initialGitHubData} />
         <ExperienceSection onOpenCertificatePreview={handleOpenCertificate} />
@@ -88,7 +98,7 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
         <ContactSection />
       </main>
 
-      <Footer />
+      <Footer onOpenPhotoPreview={() => setIsPhotoOverlayOpen(true)} />
 
       <ThemeCustomizer />
 
@@ -106,6 +116,13 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
         <ResumeModal
           isOpen={isResumeModalOpen}
           onClose={() => setIsResumeModalOpen(false)}
+        />
+      )}
+
+      {isPhotoOverlayOpen && (
+        <ProfilePhotoOverlay
+          isOpen={isPhotoOverlayOpen}
+          onClose={() => setIsPhotoOverlayOpen(false)}
         />
       )}
 

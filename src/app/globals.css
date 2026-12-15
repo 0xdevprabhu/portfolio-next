@@ -139,6 +139,58 @@ body {
   animation: rippleWave 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
 }
 
+/* GPU-Only Diagonal Shine Sweep Animations */
+@keyframes shineSweep {
+  0% {
+    transform: translate3d(-170%, 0, 0) skewX(-22deg);
+  }
+  38%,
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+  }
+}
+
+.shine-sweep {
+  position: absolute;
+  inset: 0;
+  width: 52%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  animation: shineSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+.shine-sweep-soft {
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  animation: shineSweep 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+.dark .shine-sweep-invert {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(15, 23, 42, 0.16) 50%,
+    transparent 100%
+  );
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {
