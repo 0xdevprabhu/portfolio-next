@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { PortfolioImage } from "../ui/PortfolioImage";
 import { navigateToSection } from "@/lib/scrollSpy";
+import { Mobile3DTechCarousel } from "./Mobile3DTechCarousel";
 import styles from "./HeroStage.module.css";
 import {
   Activity,
@@ -119,6 +120,7 @@ const MOBILE_MARQUEE_STACK: TechPreviewItem[] = [
   { name: "Laravel", iconSrc: "/assets/images/laravel.webp" },
   { name: "PHP", iconSrc: "/assets/images/php.svg" },
   { name: "MySQL", iconSrc: "/assets/images/mysql.svg" },
+  { name: "Apache", iconSrc: "/assets/images/apache.svg" },
   { name: "Tailwind CSS", iconSrc: "/assets/images/css3.svg" },
   { name: "Gemini AI", iconSrc: "/assets/images/gemini.svg" },
   { name: "Linux", iconSrc: "/assets/images/linux.webp" },
@@ -456,32 +458,12 @@ export function HeroSection({ onOpenResumePreview, onOpenPhotoPreview }: HeroSec
             </div>
           </div>
 
-          {/* Mobile Sleek Horizontal Auto-Scrolling Tech Marquee */}
-          <div className={styles.mobileMarqueeWrap} aria-label="Core Tech Stack">
-            <div className={styles.mobileMarqueeTrack}>
-              {[...MOBILE_MARQUEE_STACK, ...MOBILE_MARQUEE_STACK].map((tech, idx) => (
-                <div
-                  key={`hero-m-tech-${tech.name}-${idx}`}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap"
-                >
-                  {tech.iconSrc ? (
-                    <Image
-                      src={tech.iconSrc}
-                      alt=""
-                      width={14}
-                      height={14}
-                      className="w-3.5 h-3.5 object-contain"
-                    />
-                  ) : (
-                    <span className="w-3.5 h-3.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[8px] font-black flex items-center justify-center">
-                      {tech.monoBadge}
-                    </span>
-                  )}
-                  <span>{tech.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* Mobile 3D Orbital Coverflow Tech Stack Carousel */}
+          <Mobile3DTechCarousel
+            items={MOBILE_MARQUEE_STACK}
+            accentColor={currentColorTheme.accent}
+            primaryColor={currentColorTheme.primary}
+          />
         </div>
 
         {/* ================= DESKTOP SPLIT STAGE (lg+) ================= */}
