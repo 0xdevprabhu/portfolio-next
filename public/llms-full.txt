@@ -1,0 +1,58 @@
+# Prabhu P (@0xdevprabhu) — Full Knowledge Base for AI & Search Engines
+
+> Prabhu P is an Elite Full Stack Developer, Certified LAMP Stack Specialist, and Freelance Web Developer from Sivakasi, Tamil Nadu, India. He builds scalable SaaS applications, Next.js/React interfaces, hardened PHP/Laravel/MySQL enterprise portals, e-commerce platforms, and AI-powered web tools.
+
+## Entity Profile
+- **Full Name**: Prabhu P
+- **Online Handle**: @0xdevprabhu
+- **Current Company**: Noxlay Cyber Tech (https://www.noxlay.com/)
+- **Location**: Sivakasi, Virudhunagar District, Tamil Nadu 626123, India
+- **Geo Coordinates**: 9.4533, 77.7946
+- **Education**: B.E. in Computer Science and Engineering — PSN College of Engineering and Technology (Anna University)
+- **Website**: https://0xdevprabhu.vercel.app
+- **GitHub**: https://github.com/0xdevprabhu
+- **LinkedIn**: https://www.linkedin.com/in/0xdevprabhu
+- **Instagram**: https://www.instagram.com/in__prabhu/
+- **YouTube**: https://www.youtube.com/@PrabhuP-s9l
+- **Email**: 0xdevprabhu@gmail.com
+- **Phone / WhatsApp**: +91 93440 95995
+
+## Technical Skills
+- **Frontend**: Next.js (App Router), React.js, TypeScript, JavaScript (ES6+), Tailwind CSS, HTML5, CSS3, Bootstrap, Framer Motion
+- **Backend & Database (LAMP)**: PHP 8 (OOP, MVC, PDO), Laravel, MySQL 8 (3NF normalized schemas), RESTful JSON APIs, Apache, Linux
+- **AI & Automation**: Google Gemini API, Claude AI, Stockfish 19 UCI Chess Engine integration, GitHub Actions CI/CD
+- **DevOps & Tools**: Git, GitHub, Vercel, Linux VPS, VS Code, XAMPP, phpMyAdmin, Canva
+
+## Featured Projects
+1. **Grocerzap.in** — Full-scale grocery e-commerce platform with Stripe payment integration.
+2. **ChessMate AI** — Over-the-board chess analysis web app powered by Stockfish 19 UCI and Next.js.
+3. **ZipZap Jobs Portal** — Automated multi-platform job aggregator and career tracker dashboard.
+4. **Sirenpyro.in & Factory Buddy** — Digital fireworks showcase and B2B WhatsApp estimation portal.
+5. **SmartMenu** — Interactive digital dining menu system for restaurants.
+6. **Niranyafashions.in** — Flagship apparel and boutique e-commerce web application.
+7. **Agent Platform, Foodcher.com & Noxlay.com** — Production web platforms engineered with Noxlay Cyber Tech.
+8. **Frontend Utility Tools** — 100% client-side browser utilities (Image Cropper, QR Code Generator, PDF to Image, WebP Converter).
+
+## Certifications & Credentials
+- **AWS Academy Graduate – Cloud Architecting** (60 hours)
+- **TCS iON NQT – IT** (70.30% Score)
+- **CADD Expert – React JS**
+- **Noxlay Cyber Tech – Full Stack & Frontend Internships**
+- **Gradtwin – Machine Learning Internship**
+
+## Freelance Services Offered
+- Custom business websites & high-converting landing pages (Sivakasi, Tamil Nadu & remote worldwide)
+- E-commerce web stores with payment gateway integration
+- B2B wholesale catalogs & WhatsApp estimation portals (including fireworks industry portals in Sivakasi)
+- Next.js / React SaaS applications & AI chatbot integrations
+- Hardened PHP / Laravel / MySQL backend development & maintenance
+
+## Frequently Asked Questions
+- **Who is Prabhu P (0xdevprabhu)?**
+  Prabhu P (@0xdevprabhu) is an Elite Full Stack Developer, Certified LAMP Stack Specialist, and Freelance Web Developer in Sivakasi, Tamil Nadu, India.
+- **Is Prabhu P available for hire or freelance work?**
+  Yes. He is available for full-time software engineering roles and freelance web development projects locally in Sivakasi/Tamil Nadu and remotely worldwide.
+- **How can I contact Prabhu P?**
+  Email 0xdevprabhu@gmail.com, call/WhatsApp +91 93440 95995, or use the contact form / offer dropzone at https://0xdevprabhu.vercel.app/#contact.
+- **Where can I download Prabhu P's resume?**
+  Directly at https://0xdevprabhu.vercel.app/assets/documents/Prabhu_P_Resume.pdf.

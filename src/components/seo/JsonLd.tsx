@@ -61,6 +61,37 @@ export function JsonLd() {
       url: "https://www.noxlay.com/",
       sameAs: ["https://www.noxlay.com/"],
     },
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: "PSN College of Engineering and Technology (Anna University)",
+    },
+    hasCredential: [
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "AWS Academy Cloud Architecting (60 hours)",
+        credentialCategory: "certificate",
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "TCS iON NQT - IT (70.30% Score)",
+        credentialCategory: "assessment",
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "CADD Expert - React JS",
+        credentialCategory: "certificate",
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "Noxlay Cyber Tech - Full Stack & Frontend Developer",
+        credentialCategory: "certificate",
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "Gradtwin - Machine Learning Intern",
+        credentialCategory: "certificate",
+      },
+    ],
     knowsAbout: [
       "Full Stack Web Development",
       "LAMP Stack (Linux, Apache, MySQL, PHP)",
@@ -299,7 +330,7 @@ export function JsonLd() {
     })),
   };
 
-  // 7. FAQPage Schema (Strengthens authoritative rich snippets & AI citations)
+  // 7. FAQPage Schema (Strengthens AEO featured snippets & GEO AI citations)
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -325,7 +356,39 @@ export function JsonLd() {
         name: "What notable web projects has Prabhu P built?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Notable projects by Prabhu P include ZipZap Jobs Portal, ChessMate AI (powered by Stockfish AI & Next.js), Grocerzap, Sirenpyro, SmartMenu, Niranya Fashions, and enterprise portals.",
+          text: "Notable projects by Prabhu P include ZipZap Jobs Portal, ChessMate AI (powered by Stockfish 19 UCI & Next.js), Grocerzap.in, Sirenpyro.in, Factory Buddy, SmartMenu, Niranya Fashions, and enterprise portals at Noxlay Cyber Tech.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "What is Prabhu P's primary tech stack?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Prabhu P's stack includes Next.js, React, TypeScript, Tailwind CSS, PHP 8, Laravel, MySQL, Linux, Apache, REST APIs, Python, Google Gemini API, and GitHub Actions CI/CD.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "What education and certifications does Prabhu P hold?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Prabhu P holds a B.E. in Computer Science and Engineering from PSN College of Engineering and Technology (Anna University). His certifications include AWS Academy Cloud Architecting (60 hrs), TCS iON NQT - IT (70.30%), CADD Expert React JS, Noxlay Full Stack & Frontend, and Gradtwin ML Internship.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How can I contact or hire Prabhu P?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "You can contact Prabhu P by emailing 0xdevprabhu@gmail.com, calling or messaging on WhatsApp at +91 93440 95995, or submitting a message or offer letter at https://0xdevprabhu.vercel.app/#contact.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Where can I download Prabhu P's resume?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Prabhu P's latest resume PDF can be downloaded directly at https://0xdevprabhu.vercel.app/assets/documents/Prabhu_P_Resume.pdf.",
         },
       },
     ],

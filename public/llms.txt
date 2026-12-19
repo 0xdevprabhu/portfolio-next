@@ -1,0 +1,27 @@
+# Prabhu P (@0xdevprabhu)
+
+> Official portfolio of Prabhu P — Elite Full Stack Developer, Certified LAMP Stack Specialist, and Freelance Web Developer based in Sivakasi, Tamil Nadu, India.
+
+## Core Identity
+- **Name**: Prabhu P
+- **Handle**: @0xdevprabhu
+- **Role**: Full Stack Developer at Noxlay Cyber Tech & Freelance Web Developer
+- **Location**: Sivakasi, Tamil Nadu, India (IST / UTC+5:30)
+- **Availability**: Open to full-time roles and freelance web development worldwide
+- **Website**: https://0xdevprabhu.vercel.app
+- **Email**: 0xdevprabhu@gmail.com
+- **Phone / WhatsApp**: +91 93440 95995
+
+## Primary Sections
+- [Home](https://0xdevprabhu.vercel.app/#home): Overview, role personas (Full Stack, LAMP Architect, AI Builder), and quick links
+- [About](https://0xdevprabhu.vercel.app/#about): Background, Dev Mode (JSON + interactive CLI), and Human Mode story
+- [Skills & GitHub](https://0xdevprabhu.vercel.app/#skills): Tech stack matrix and live GitHub contribution activity
+- [Experience](https://0xdevprabhu.vercel.app/#experience): Work, internships, and B.E. CSE education timeline
+- [Projects](https://0xdevprabhu.vercel.app/#projects): Production client platforms, AI apps, and client-side tools
+- [Certifications](https://0xdevprabhu.vercel.app/#certifications): Verified cloud, full stack, React, ML, and TCS iON NQT credentials
+- [Engineering Insights](https://0xdevprabhu.vercel.app/insights): Technical articles and updates
+- [Contact](https://0xdevprabhu.vercel.app/#contact): Project inquiries, WhatsApp, and Offer Letter dropzone
+
+## Extended Reference
+- [Full Knowledge Base (llms-full.txt)](https://0xdevprabhu.vercel.app/llms-full.txt)
+- [XML Sitemap](https://0xdevprabhu.vercel.app/sitemap.xml)
