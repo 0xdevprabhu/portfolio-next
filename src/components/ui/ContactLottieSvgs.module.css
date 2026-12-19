@@ -1,0 +1,169 @@
+/* GPU-accelerated keyframes for Contact Section Lottie-style inline SVGs */
+
+/* 1. Paper Airplane Flying Along Curved Dashed Path */
+.planeDashTrail {
+  stroke-dasharray: 4 4;
+  animation: planeTrailFlow 0.9s linear infinite;
+}
+
+@keyframes planeTrailFlow {
+  0% {
+    stroke-dashoffset: 16;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.planeFlyBob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: planeSoar 1.15s ease-in-out infinite;
+}
+
+@keyframes planeSoar {
+  0%, 100% {
+    transform: translate(-2px, 1px) rotate(-6deg);
+  }
+  50% {
+    transform: translate(3px, -2.5px) rotate(4deg);
+  }
+}
+
+/* 2. Success Checkmark Burst */
+.checkCircleDraw {
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  animation: drawCircle 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.checkTickDraw {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  animation: drawTick 0.35s 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.burstRay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rayPop 0.55s 0.3s ease-out forwards;
+  opacity: 0;
+}
+
+@keyframes drawCircle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawTick {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rayPop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* 3. Location Pin Bounce + Shadow Scale + Radar Ring */
+.pinBounce {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: mapPinHop 1.9s ease-in-out infinite;
+}
+
+@keyframes mapPinHop {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  45% {
+    transform: translateY(-3px);
+  }
+}
+
+.pinShadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shadowScale 1.9s ease-in-out infinite;
+}
+
+@keyframes shadowScale {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.45;
+  }
+  45% {
+    transform: scaleX(0.65);
+    opacity: 0.22;
+  }
+}
+
+.pinRadar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarExpand 1.9s ease-out infinite;
+}
+
+@keyframes radarExpand {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* 4. Live Availability Clock Hands */
+.clockMinuteHand {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: clockRotate 12s linear infinite;
+}
+
+.clockHourHand {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: clockRotate 72s linear infinite;
+}
+
+@keyframes clockRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planeDashTrail,
+  .planeFlyBob,
+  .pinBounce,
+  .pinShadow,
+  .pinRadar,
+  .clockMinuteHand,
+  .clockHourHand {
+    animation: none !important;
+  }
+  .checkCircleDraw,
+  .checkTickDraw {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  .burstRay {
+    display: none;
+  }
+}

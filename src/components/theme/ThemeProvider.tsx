@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useLayoutEffect, useState 
 import { MotionConfig } from "framer-motion";
 import { curatedThemes, radiusPresets, fullColorSwatches } from "@/data/themes";
 import { ColorTheme, RadiusTheme } from "@/types";
+import { applyDynamicThemeCursors } from "@/lib/dynamicCursors";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -34,14 +35,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [isFastTrack, setIsFastTrack] = useState<boolean>(false);
   const [isMounted, setIsMounted] = useState<boolean>(false);
 
-  // Apply CSS Variables to root
-  const applyColorThemeVariables = (theme: ColorTheme) => {
+  // Apply CSS Variables to root (including dynamic theme-matched native SVG cursors)
+  const applyColorThemeVariables = (theme: ColorTheme, darkOverride?: boolean) => {
     const root = document.documentElement;
     root.style.setProperty("--primary", theme.primary);
     root.style.setProperty("--primary-dark", theme.dark);
     root.style.setProperty("--primary-light", theme.accent);
     root.style.setProperty("--accent", theme.accent);
     root.style.setProperty("--shadow-glow", theme.glow);
+    const activeDark =
+      typeof darkOverride === "boolean"
+        ? darkOverride
+        : root.classList.contains("dark");
+    applyDynamicThemeCursors(theme.primary, theme.accent, activeDark);
   };
 
   const applyRadiusVariables = (radius: RadiusTheme) => {
@@ -112,6 +118,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       try {
         localStorage.setItem("prabhu_portfolio_dark", String(next));
       } catch {}
+      applyDynamicThemeCursors(currentColorTheme.primary, currentColorTheme.accent, next);
       return next;
     });
   };
@@ -126,6 +133,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem("prabhu_portfolio_dark", String(dark));
     } catch {}
+    applyDynamicThemeCursors(currentColorTheme.primary, currentColorTheme.accent, dark);
   };
 
   const setColorThemeById = (id: string) => {

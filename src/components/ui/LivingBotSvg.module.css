@@ -1,0 +1,101 @@
+/* GPU-accelerated keyframes for Living Mini-Bot SVG Mascot */
+
+.botWrap {
+  transform-origin: center bottom;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Hover nod / playful tilt */
+:global(.group):hover .botWrap {
+  animation: botWaveNod 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes botWaveNod {
+  0% {
+    transform: rotate(-7deg) translateY(-1px);
+  }
+  100% {
+    transform: rotate(7deg) translateY(-2px);
+  }
+}
+
+/* Natural random-feeling eye blink */
+.botEye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyeBlink 4.2s ease-in-out infinite;
+}
+
+@keyframes eyeBlink {
+  0%, 42%, 46%, 84%, 88%, 100% {
+    transform: scaleY(1);
+  }
+  44%, 86% {
+    transform: scaleY(0.12);
+  }
+}
+
+/* Antenna tip glow */
+.antennaTip {
+  animation: antennaIdleGlow 2.4s ease-in-out infinite;
+}
+
+:global(.group):hover .antennaTip {
+  fill: #fde047;
+  animation: antennaExcited 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes antennaIdleGlow {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes antennaExcited {
+  from {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+/* 3-Dot SVG Thinking Bounce */
+.dotA {
+  animation: dotBounce 1.15s ease-in-out infinite;
+}
+
+.dotB {
+  animation: dotBounce 1.15s ease-in-out 0.18s infinite;
+}
+
+.dotC {
+  animation: dotBounce 1.15s ease-in-out 0.36s infinite;
+}
+
+@keyframes dotBounce {
+  0%, 60%, 100% {
+    transform: translateY(0px);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botWrap,
+  .botEye,
+  .antennaTip,
+  .dotA,
+  .dotB,
+  .dotC {
+    animation: none !important;
+  }
+}

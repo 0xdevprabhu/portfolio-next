@@ -7,6 +7,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PortfolioImage } from "../ui/PortfolioImage";
 import { navigateToSection } from "@/lib/scrollSpy";
 import { Mobile3DTechCarousel } from "./Mobile3DTechCarousel";
+import {
+  AvailabilityRadarDot,
+  HeroScrollIndicator,
+  PersonaMiniScene,
+} from "../ui/HeroLottieSvgs";
 import styles from "./HeroStage.module.css";
 import {
   Activity,
@@ -157,39 +162,6 @@ const KPI_META = [
   },
 ];
 
-function MiniDeveloperLaptop({ accentColor }: { accentColor: string }) {
-  return (
-    <div
-      className="relative select-none pointer-events-none drop-shadow-[0_14px_22px_rgba(15,23,42,0.22)]"
-      aria-hidden="true"
-    >
-      <div className="relative mx-auto w-24 h-16 rounded-lg bg-gradient-to-br from-slate-700 via-slate-800 to-slate-950 p-[2px] -skew-x-6 shadow-md border border-slate-400/40 dark:border-slate-600/50">
-        <div className="w-full h-full rounded-[6px] bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center relative overflow-hidden">
-          <div
-            className="absolute inset-0 opacity-25"
-            style={{
-              background: `radial-gradient(circle at 50% 50%, ${accentColor}, transparent 70%)`,
-            }}
-          />
-          <span
-            className="relative font-mono font-extrabold text-base tracking-tighter"
-            style={{
-              color: accentColor,
-              textShadow: `0 0 12px ${accentColor}`,
-            }}
-          >
-            &lt;/&gt;
-          </span>
-        </div>
-      </div>
-      <div
-        className="mx-auto -mt-0.5 w-28 h-3 rounded-b-lg bg-gradient-to-r from-slate-400 via-slate-200 to-slate-400 dark:from-slate-600 dark:via-slate-400 dark:to-slate-600 shadow-md border-t border-white/60"
-        style={{ transform: "perspective(160px) rotateX(42deg)" }}
-      />
-    </div>
-  );
-}
-
 export function HeroSection({ onOpenResumePreview, onOpenPhotoPreview }: HeroSectionProps) {
   const { currentColorTheme, isFastTrack, isDarkMode } = useTheme();
   const [activePersonaId, setActivePersonaId] = useState<PersonaId>("fullstack");
@@ -304,7 +276,8 @@ export function HeroSection({ onOpenResumePreview, onOpenPhotoPreview }: HeroSec
               </div>
 
               <div className="min-w-0 flex-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300">
+                <div className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300">
+                  <AvailabilityRadarDot size={14} />
                   <span>Available for Opportunities</span>
                   <Activity className="w-3 h-3" />
                 </div>
@@ -364,27 +337,35 @@ export function HeroSection({ onOpenResumePreview, onOpenPhotoPreview }: HeroSec
               })}
             </div>
 
-            {/* Dynamic Role Headline + Concise Pitch */}
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`mobile-pitch-${activePersona.id}`}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16 }}
-                className="space-y-1.5"
-              >
-                <p className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                  {activePersona.rolePrefix}
-                  <span style={{ color: currentColorTheme.primary }}>
-                    {activePersona.roleAccent}
-                  </span>
-                </p>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {activePersona.summary}
-                </p>
-              </motion.div>
-            </AnimatePresence>
+            {/* Dynamic Role Headline + Concise Pitch + Compact Morphing SVG Scene */}
+            <div className="flex items-center gap-3">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`mobile-pitch-${activePersona.id}`}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                  className="min-w-0 flex-1 space-y-1"
+                >
+                  <p className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    {activePersona.rolePrefix}
+                    <span style={{ color: currentColorTheme.primary }}>
+                      {activePersona.roleAccent}
+                    </span>
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {activePersona.summary}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+              <PersonaMiniScene
+                personaId={activePersona.id}
+                primaryColor={currentColorTheme.primary}
+                accentColor={currentColorTheme.accent}
+                compact
+              />
+            </div>
 
             {/* First-Screen Primary CTAs */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -470,11 +451,8 @@ export function HeroSection({ onOpenResumePreview, onOpenPhotoPreview }: HeroSec
         <div className="hidden lg:grid grid-cols-12 gap-8 xl:gap-12 items-center">
           {/* LEFT COLUMN */}
           <div className="col-span-6 xl:col-span-7 flex flex-col items-start text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50/95 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/50 shadow-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
+            <div className="inline-flex items-center gap-2 pl-2.5 pr-3.5 py-1.5 rounded-full bg-emerald-50/95 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/50 shadow-sm">
+              <AvailabilityRadarDot size={16} />
               <span className="text-[13px] font-semibold text-emerald-700 dark:text-emerald-300 tracking-tight">
                 Available for Opportunities
               </span>
@@ -824,9 +802,13 @@ export function HeroSection({ onOpenResumePreview, onOpenPhotoPreview }: HeroSec
                 </div>
               </div>
 
-              {/* Front Depth Layer C: Bottom-Right Developer Mini Laptop */}
-              <div className={`${styles.parallaxFrontC} absolute bottom-2 right-4 z-20`}>
-                <MiniDeveloperLaptop accentColor={currentColorTheme.accent} />
+              {/* Front Depth Layer C: Bottom-Right Morphing Persona SVG Mini-Scene */}
+              <div className={`${styles.parallaxFrontC} absolute bottom-1 right-2 z-20`}>
+                <PersonaMiniScene
+                  personaId={activePersona.id}
+                  primaryColor={currentColorTheme.primary}
+                  accentColor={currentColorTheme.accent}
+                />
               </div>
             </div>
           </div>
@@ -903,6 +885,9 @@ export function HeroSection({ onOpenResumePreview, onOpenPhotoPreview }: HeroSec
             })}
           </div>
         </div>
+
+        {/* Scroll-Down Animated SVG Indicator (Mouse on Desktop, Chevron on Mobile) */}
+        <HeroScrollIndicator primaryColor={currentColorTheme.primary} />
       </div>
     </section>
   );

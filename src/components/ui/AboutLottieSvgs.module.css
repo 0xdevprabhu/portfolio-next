@@ -1,0 +1,180 @@
+/* GPU-accelerated keyframes for About Section Lottie-style inline SVGs */
+
+/* 1. Coder Desk: Scrolling code lines & blinking cursor */
+.codeScrollTrack {
+  animation: codeLinesScroll 5.5s linear infinite;
+}
+
+@keyframes codeLinesScroll {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(-24px);
+  }
+}
+
+.deskCursorBlink {
+  animation: deskBlink 0.9s steps(2, start) infinite;
+}
+
+@keyframes deskBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Coffee Cup Curling Wavy Steam (stroke-dasharray + vertical float) */
+.steamWaveA {
+  stroke-dasharray: 18 14;
+  animation: steamRise 2.8s ease-in-out infinite;
+}
+
+.steamWaveB {
+  stroke-dasharray: 16 14;
+  animation: steamRise 2.8s ease-in-out 0.9s infinite;
+}
+
+.steamWaveC {
+  stroke-dasharray: 14 12;
+  animation: steamRise 2.8s ease-in-out 1.7s infinite;
+}
+
+@keyframes steamRise {
+  0% {
+    stroke-dashoffset: 32;
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+
+/* Desk Plant gentle sway */
+.plantSway {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: leafSway 4.2s ease-in-out infinite;
+}
+
+@keyframes leafSway {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.screenGlowPulse {
+  animation: softGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes softGlow {
+  0%, 100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.36;
+  }
+}
+
+/* 2. Human Mode: Camera Shutter / Aperture + Creative Spark Orbit */
+.apertureBlades {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: apertureBreathe 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes apertureBreathe {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  42% {
+    transform: scale(0.76) rotate(28deg);
+  }
+  52% {
+    transform: scale(0.72) rotate(32deg);
+  }
+  80% {
+    transform: scale(1.04) rotate(-6deg);
+  }
+}
+
+.shutterFlash {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flashGlint 3.8s ease-in-out infinite;
+}
+
+@keyframes flashGlint {
+  0%, 38%, 62%, 100% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  47% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  54% {
+    transform: scale(0.8);
+    opacity: 0.25;
+  }
+}
+
+.sparkOrbit {
+  transform-box: fill-box;
+  transform-origin: 32px 32px;
+  animation: orbitSpin 8s linear infinite;
+}
+
+@keyframes orbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Doodle gentle float after draw */
+.doodleHintFloat {
+  animation: doodleBob 3.2s ease-in-out infinite;
+}
+
+@keyframes doodleBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codeScrollTrack,
+  .deskCursorBlink,
+  .steamWaveA,
+  .steamWaveB,
+  .steamWaveC,
+  .plantSway,
+  .screenGlowPulse,
+  .apertureBlades,
+  .shutterFlash,
+  .sparkOrbit,
+  .doodleHintFloat {
+    animation: none !important;
+  }
+}

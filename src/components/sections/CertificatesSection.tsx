@@ -81,14 +81,38 @@ const PASS_THEMES: Record<Certificate["category"], PassTheme> = {
 function VerifiedStamp({ accentHex }: { accentHex: string }) {
   return (
     <div
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9px] font-mono font-extrabold uppercase tracking-widest -rotate-2 shadow-xs select-none"
+      className={`${styles.verifiedSealBadge} inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] font-mono font-extrabold uppercase tracking-widest -rotate-2 shadow-xs select-none`}
       style={{
         borderColor: `${accentHex}55`,
         backgroundColor: `${accentHex}14`,
         color: accentHex,
       }}
     >
-      <BadgeCheck className="w-3 h-3 shrink-0" />
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        className="shrink-0"
+        aria-hidden="true"
+      >
+        <path
+          className={styles.sealRing}
+          d="M12 2L14.8 4.2L18.4 4L19.6 7.4L22.5 9.6L21.3 13L22.5 16.4L19.6 18.6L18.4 22L14.8 21.8L12 24L9.2 21.8L5.6 22L4.4 18.6L1.5 16.4L2.7 13L1.5 9.6L4.4 7.4L5.6 4L9.2 4.2L12 2Z"
+          fill={`${accentHex}28`}
+          stroke={accentHex}
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path
+          className={styles.sealCheck}
+          d="M8.5 12.6L11 15.1L16 9.8"
+          stroke={accentHex}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
       <span>Verified Seal</span>
     </div>
   );
@@ -153,9 +177,10 @@ function HoloCertificateCard({
         isFeaturedVault ? "md:col-span-2 lg:flex-row" : ""
       }`}
     >
-      {/* Holographic Iridescent Foil + Security Micro-Stripe Layers */}
+      {/* Holographic Iridescent Foil + Security Micro-Stripe + Diagonal Sweep Layers */}
       <div className={styles.holoMicroPattern} aria-hidden="true" />
       <div className={styles.holoFoilLayer} aria-hidden="true" />
+      <div className={styles.holoSweepLine} aria-hidden="true" />
 
       {/* Left / Top Pass Visual Window */}
       <div

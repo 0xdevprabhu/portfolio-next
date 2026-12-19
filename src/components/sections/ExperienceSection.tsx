@@ -23,6 +23,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import lottieStyles from "./ExperienceLottie.module.css";
 
 interface ExperienceSectionProps {
   onOpenCertificatePreview: (
@@ -109,6 +110,26 @@ export function ExperienceSection({
 
   const svgHeight = total * ROW_HEIGHT;
 
+  // Build continuous bottom-to-top path (edu -> intern -> main/HEAD) for the travelling commit packet
+  const packetPathD = (() => {
+    if (total < 2) return "";
+    const parts: string[] = [];
+    for (let i = total - 1; i > 0; i--) {
+      const fromExp = experiences[i];
+      const toExp = experiences[i - 1];
+      const x1 = LANE_X[fromExp.type];
+      const y1 = i * ROW_HEIGHT + ROW_HEIGHT / 2;
+      const x2 = LANE_X[toExp.type];
+      const y2 = (i - 1) * ROW_HEIGHT + ROW_HEIGHT / 2;
+      const midY = (y1 + y2) / 2;
+      if (i === total - 1) {
+        parts.push(`M ${x1} ${y1}`);
+      }
+      parts.push(`C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`);
+    }
+    return parts.join(" ");
+  })();
+
   return (
     <section
       id="experience"
@@ -193,8 +214,8 @@ export function ExperienceSection({
                     className="shrink-0 overflow-visible select-none pointer-events-none"
                     aria-hidden="true"
                   >
-                    {/* Faint Main Trunk Guideline */}
-                    <line
+                    {/* Faint Main Trunk Guideline (Draws on Scroll) */}
+                    <motion.line
                       x1={LANE_X.work}
                       y1={ROW_HEIGHT / 2}
                       x2={LANE_X.work}
@@ -203,10 +224,14 @@ export function ExperienceSection({
                       strokeWidth="2"
                       strokeDasharray="4 4"
                       className="text-slate-300 dark:text-slate-700"
+                      initial={{ pathLength: 0, opacity: 0 }}
+                      whileInView={{ pathLength: 1, opacity: 1 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.9, ease: "easeOut" }}
                     />
 
-                    {/* Continuous Internship Lane Spine between first and last intern */}
-                    <line
+                    {/* Continuous Internship Lane Spine (Draws on Scroll) */}
+                    <motion.line
                       x1={LANE_X.internship}
                       y1={1 * ROW_HEIGHT + ROW_HEIGHT / 2}
                       x2={LANE_X.internship}
@@ -214,9 +239,13 @@ export function ExperienceSection({
                       stroke="#10b981"
                       strokeOpacity="0.28"
                       strokeWidth="2"
+                      initial={{ pathLength: 0, opacity: 0 }}
+                      whileInView={{ pathLength: 1, opacity: 1 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 1.0, delay: 0.15, ease: "easeOut" }}
                     />
 
-                    {/* Curved Git Merge / Fork Connectors */}
+                    {/* Curved Git Merge / Fork Connectors (Draw-on-Scroll via pathLength) */}
                     {experiences.map((exp, idx) => {
                       if (idx === total - 1) return null;
                       const nextExp = experiences[idx + 1];
@@ -235,7 +264,7 @@ export function ExperienceSection({
                             : "#10b981";
 
                       return (
-                        <path
+                        <motion.path
                           key={`edge-${exp.id}-${nextExp.id}`}
                           d={`M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`}
                           fill="none"
@@ -243,12 +272,49 @@ export function ExperienceSection({
                           strokeWidth={isNearActive ? "3" : "2.25"}
                           strokeOpacity={isNearActive ? "0.95" : "0.48"}
                           strokeLinecap="round"
-                          className="transition-all duration-300"
+                          initial={{ pathLength: 0 }}
+                          whileInView={{ pathLength: 1 }}
+                          viewport={{ once: true, amount: 0.1 }}
+                          transition={{
+                            duration: 0.55,
+                            delay: 0.12 + idx * 0.1,
+                            ease: "easeOut",
+                          }}
                         />
                       );
                     })}
 
-                    {/* Commit Nodes */}
+                    {/* Mini Commit Packet traveling edu -> intern -> main -> HEAD */}
+                    {packetPathD && (
+                      <g className={lottieStyles.commitPacketGroup}>
+                        <circle
+                          r="7"
+                          fill={currentColorTheme.accent}
+                          className={lottieStyles.packetGlow}
+                        >
+                          <animateMotion
+                            dur="5.4s"
+                            repeatCount="indefinite"
+                            path={packetPathD}
+                            calcMode="spline"
+                            keyTimes="0;1"
+                            keySplines="0.42 0 0.58 1"
+                          />
+                        </circle>
+                        <circle r="3.4" fill="#ffffff" stroke={currentColorTheme.primary} strokeWidth="1.5">
+                          <animateMotion
+                            dur="5.4s"
+                            repeatCount="indefinite"
+                            path={packetPathD}
+                            calcMode="spline"
+                            keyTimes="0;1"
+                            keySplines="0.42 0 0.58 1"
+                          />
+                        </circle>
+                      </g>
+                    )}
+
+                    {/* Commit Nodes with Concentric Sonar Pulse */}
                     {experiences.map((exp, idx) => {
                       const cx = LANE_X[exp.type];
                       const cy = idx * ROW_HEIGHT + ROW_HEIGHT / 2;
@@ -262,24 +328,35 @@ export function ExperienceSection({
 
                       return (
                         <g key={`node-${exp.id}`}>
+                          {(isActive || idx === 0) && (
+                            <>
+                              <circle
+                                cx={cx}
+                                cy={cy}
+                                r="11"
+                                fill="none"
+                                stroke={nodeColor}
+                                strokeWidth="1.8"
+                                className={lottieStyles.sonarRingA}
+                              />
+                              <circle
+                                cx={cx}
+                                cy={cy}
+                                r="11"
+                                fill="none"
+                                stroke={nodeColor}
+                                strokeWidth="1.3"
+                                className={lottieStyles.sonarRingB}
+                              />
+                            </>
+                          )}
                           {isActive && (
                             <circle
                               cx={cx}
                               cy={cy}
                               r="14"
                               fill={nodeColor}
-                              opacity="0.2"
-                            />
-                          )}
-                          {idx === 0 && (
-                            <circle
-                              cx={cx}
-                              cy={cy}
-                              r="11"
-                              fill="none"
-                              stroke={nodeColor}
-                              strokeWidth="1.5"
-                              strokeOpacity="0.45"
+                              opacity="0.18"
                             />
                           )}
                           <circle
@@ -566,12 +643,25 @@ export function ExperienceSection({
           </div>
 
           <div className="relative pl-10 space-y-3.5">
-            {/* Continuous Vertical Glowing Timeline Spine */}
-            <div
+            {/* Continuous Vertical Glowing Timeline Spine (Draws on Scroll + Commit Packet) */}
+            <motion.div
               aria-hidden="true"
-              className="absolute left-[18px] top-4 bottom-4 w-[2px] rounded-full"
+              className="absolute left-[18px] top-4 bottom-4 w-[2px] rounded-full origin-top"
               style={{
                 background: `linear-gradient(to bottom, ${currentColorTheme.primary}, #10b981 55%, #f59e0b 90%, transparent)`,
+              }}
+              initial={{ scaleY: 0, opacity: 0.3 }}
+              whileInView={{ scaleY: 1, opacity: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 1.0, ease: "easeOut" }}
+            />
+            {/* Travelling Mini Commit Packet on Mobile Spine */}
+            <span
+              aria-hidden="true"
+              className={`absolute left-[14px] w-2.5 h-2.5 rounded-full pointer-events-none ${lottieStyles.mobilePacketTravel}`}
+              style={{
+                backgroundColor: currentColorTheme.accent,
+                boxShadow: `0 0 10px 2px ${currentColorTheme.primary}`,
               }}
             />
 

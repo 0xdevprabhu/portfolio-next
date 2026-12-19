@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { useTheme } from "../theme/ThemeProvider";
-import { Bot, X } from "lucide-react";
+import { X } from "lucide-react";
+import { LivingBotSvg } from "./LivingBotSvg";
 
 const ChatbotDialog = dynamic(
   () => import("./ChatbotDialog").then((m) => m.ChatbotDialog),
@@ -48,7 +49,7 @@ export function ChatbotWidget({
         {isOpen ? (
           <X className="h-5 w-5" />
         ) : (
-          <Bot className="h-5 w-5 transition-transform group-hover:rotate-12" />
+          <LivingBotSvg className="h-7 w-7" />
         )}
       </button>
 

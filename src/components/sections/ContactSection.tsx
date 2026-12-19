@@ -8,6 +8,12 @@ import { OfferFolderUpload } from "../ui/OfferFolderUpload";
 import { MonkeyContactAvatar } from "../ui/MonkeyContactAvatar";
 import { WhatsAppIcon } from "../ui/BrandIcons";
 import {
+  AvailabilityClockSvg,
+  LocationPinRadarSvg,
+  PaperPlaneSendingSvg,
+  SuccessCheckBurstSvg,
+} from "../ui/ContactLottieSvgs";
+import {
   Mail,
   Phone,
   MapPin,
@@ -486,7 +492,7 @@ export function ContactSection() {
 
                   {istTime && (
                     <div className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <AvailabilityClockSvg className="w-4 h-4 text-emerald-500 shrink-0" />
                       <span>{istTime} IST</span>
                     </div>
                   )}
@@ -576,7 +582,7 @@ export function ContactSection() {
                       className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm"
                       style={{ backgroundColor: currentColorTheme.primary }}
                     >
-                      <MapPin className="h-4 w-4" />
+                      <LocationPinRadarSvg className="h-5 w-5" />
                     </span>
                     <div>
                       <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
@@ -977,7 +983,7 @@ export function ContactSection() {
                           }`}
                         >
                           {submitStatus.type === "success" ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0" />
+                            <SuccessCheckBurstSvg className="h-5 w-5 shrink-0" />
                           ) : (
                             <AlertCircle className="h-4 w-4 shrink-0" />
                           )}
@@ -996,8 +1002,13 @@ export function ContactSection() {
                       >
                         {isSubmitting ? (
                           <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <PaperPlaneSendingSvg className="w-7 h-5" />
                             <span>Sending Message...</span>
+                          </>
+                        ) : submitStatus.type === "success" ? (
+                          <>
+                            <SuccessCheckBurstSvg className="w-5 h-5" />
+                            <span>Message Sent!</span>
                           </>
                         ) : (
                           <>

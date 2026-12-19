@@ -1,0 +1,140 @@
+/* GPU-accelerated keyframes for Projects Section Lottie-style inline SVGs */
+
+/* 1. Animated Pipeline Blueprint: Dashed energy flow + Travelling Rocket */
+.pipelineDashFlow {
+  stroke-dasharray: 6 6;
+  animation: pipeDash 1.4s linear infinite;
+}
+
+@keyframes pipeDash {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rocketTravel {
+  animation: pipeRocketMove 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes pipeRocketMove {
+  0% {
+    transform: translateX(0px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(480px);
+    opacity: 0;
+  }
+}
+
+.rocketThruster {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: thrusterFlicker 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes thrusterFlicker {
+  from {
+    transform: scaleX(0.75);
+    opacity: 0.7;
+  }
+  to {
+    transform: scaleX(1.25);
+    opacity: 1;
+  }
+}
+
+/* 2. AI Project Badge Orbiting Sparkle */
+.aiOrbitRing {
+  transform-box: fill-box;
+  transform-origin: 9px 9px;
+  animation: aiOrbitSpin 3.6s linear infinite;
+}
+
+@keyframes aiOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.aiCorePulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aiCorePop 1.8s ease-in-out infinite;
+}
+
+@keyframes aiCorePop {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+/* 3. Self-drawing Wireframe Sketch Placeholder */
+.wireDraw {
+  stroke-dasharray: 220;
+  animation: sketchDraw 2.6s ease-in-out infinite;
+}
+
+.wireDrawDelayed {
+  stroke-dasharray: 120;
+  animation: sketchDrawDelayed 2.6s ease-in-out 0.35s infinite;
+}
+
+@keyframes sketchDraw {
+  0% {
+    stroke-dashoffset: 220;
+    opacity: 0.35;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -220;
+    opacity: 0.35;
+  }
+}
+
+@keyframes sketchDrawDelayed {
+  0% {
+    stroke-dashoffset: 120;
+    opacity: 0.25;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -120;
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipelineDashFlow,
+  .rocketTravel,
+  .rocketThruster,
+  .aiOrbitRing,
+  .aiCorePulse,
+  .wireDraw,
+  .wireDrawDelayed {
+    animation: none !important;
+  }
+}

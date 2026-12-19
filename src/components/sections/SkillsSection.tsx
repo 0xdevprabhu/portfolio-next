@@ -9,6 +9,10 @@ import { useTheme } from "../theme/ThemeProvider";
 import { SkillItem } from "@/types";
 import { GitHubActivityCard } from "./GitHubActivityCard";
 import type { GitHubActivityData } from "@/lib/github";
+import {
+  SkillCategoryLottieIcon,
+  SkillsDataFlowHub,
+} from "../ui/SkillsLottieSvgs";
 import styles from "./SkillsShowcase.module.css";
 import {
   Code2,
@@ -516,6 +520,14 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
 
         {/* ================= DESKTOP: Interactive Stack Matrix + Skill Inspector ================= */}
         <div className="hidden md:block mb-12">
+          {/* Live Data-Flow Connector SVG Hub */}
+          <SkillsDataFlowHub
+            activeCategory={desktopFilter}
+            primaryColor={currentColorTheme.primary}
+            accentColor={currentColorTheme.accent}
+            onSelectCategory={(cat) => handleDesktopFilterChange(cat)}
+          />
+
           {/* Use-Case Filter Tabs */}
           <div className="flex items-center justify-center gap-2 flex-wrap mb-7">
             <button
@@ -539,7 +551,6 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
             </button>
 
             {CATEGORY_TABS.map((tab) => {
-              const Icon = tab.Icon;
               const isSelected = desktopFilter === tab.id;
               const count = allEnrichedSkills.filter(
                 (s) => s.categoryId === tab.id
@@ -564,7 +575,7 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
                       style={{ backgroundColor: currentColorTheme.primary }}
                     />
                   )}
-                  <Icon className="w-3.5 h-3.5" />
+                  <SkillCategoryLottieIcon category={tab.id} className="w-4 h-4 shrink-0" />
                   <span>
                     {tab.useCaseLabel} ({count})
                   </span>
@@ -769,10 +780,17 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
 
         {/* ================= MOBILE: Category Tabs + Tap-to-Reveal Gauge + Inline Proof ================= */}
         <div className="md:hidden mb-10 space-y-4">
+          {/* Compact Live Data-Flow Connector SVG Hub */}
+          <SkillsDataFlowHub
+            activeCategory={mobileCategory}
+            primaryColor={currentColorTheme.primary}
+            accentColor={currentColorTheme.accent}
+            onSelectCategory={(cat) => handleMobileTabChange(cat)}
+          />
+
           {/* Category Segmented Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {CATEGORY_TABS.map((tab) => {
-              const Icon = tab.Icon;
               const isSelected = mobileCategory === tab.id;
               return (
                 <button
@@ -790,7 +808,7 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
                       : undefined
                   }
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <SkillCategoryLottieIcon category={tab.id} className="w-4 h-4 shrink-0" />
                   <span>{tab.shortLabel}</span>
                 </button>
               );

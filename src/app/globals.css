@@ -191,6 +191,124 @@ body {
   );
 }
 
+/* ========================================================================== */
+/* Option 1 PRO: Theme-Aware Context-Specific Native SVG Cursors              */
+/* 0 JS loop • 0% CPU • 0ms OS Hardware Latency • Auto-matches active theme!  */
+/* ========================================================================== */
+@media (pointer: fine) {
+  /* Default page cursor: Theme-colored stealth arrow + accent tip dot */
+  html,
+  body {
+    cursor: var(--cur-default, auto);
+  }
+
+  /* Generic interactive buttons/links: </> dev badge pointer */
+  a,
+  a *,
+  button,
+  button *,
+  [role="button"],
+  [role="button"] *,
+  [role="tab"],
+  [role="tab"] *,
+  summary,
+  .cursor-pointer {
+    cursor: var(--cur-pointer, pointer);
+  }
+
+  /* Section-specific creative cursors */
+  #about a,
+  #about button,
+  #about button *,
+  #about [role="tab"],
+  #about [role="tab"] * {
+    cursor: var(--cur-terminal, pointer);
+  }
+
+  #skills button,
+  #skills button *,
+  #skills [role="button"],
+  #skills [role="button"] * {
+    cursor: var(--cur-skill, pointer);
+  }
+
+  #experience button,
+  #experience button *,
+  #experience [role="button"],
+  #experience [role="button"] * {
+    cursor: var(--cur-git, pointer);
+  }
+
+  #projects [role="button"],
+  #projects [role="button"] *,
+  #projects button,
+  #projects button * {
+    cursor: var(--cur-view, pointer);
+  }
+
+  #certifications [role="button"],
+  #certifications [role="button"] *,
+  #certifications button,
+  #certifications button *,
+  #certifications .cursor-pointer,
+  #certifications .cursor-pointer * {
+    cursor: var(--cur-cert, pointer);
+  }
+
+  #contact button[type="submit"],
+  #contact button[type="submit"] *,
+  #contact a[href^="mailto:"],
+  #contact a[href^="mailto:"] *,
+  #contact a[href^="tel:"],
+  #contact a[href^="tel:"] * {
+    cursor: var(--cur-send, pointer);
+  }
+
+  /* Specific action buttons (highest priority!) */
+  button[aria-label*="portrait" i],
+  button[aria-label*="portrait" i] *,
+  button[aria-label*="Preview" i],
+  button[aria-label*="Preview" i] * {
+    cursor: var(--cur-zoom, zoom-in);
+  }
+
+  button[aria-label*="AI" i],
+  button[aria-label*="AI" i] *,
+  button[aria-label*="Assistant" i],
+  button[aria-label*="Assistant" i] *,
+  button[aria-label*="Chat" i],
+  button[aria-label*="Chat" i] * {
+    cursor: var(--cur-ai, pointer);
+  }
+
+  a[target="_blank"],
+  a[target="_blank"] * {
+    cursor: var(--cur-external, pointer);
+  }
+
+  a[download],
+  a[download] * {
+    cursor: var(--cur-download, pointer);
+  }
+
+  /* Text Inputs: Theme-colored Precision Developer I-Beam */
+  input[type="text"],
+  input[type="email"],
+  input[type="search"],
+  input[type="url"],
+  input[type="password"],
+  input[type="tel"],
+  textarea {
+    cursor: var(--cur-text, text);
+  }
+
+  /* Disabled buttons always show clean not-allowed */
+  button:disabled,
+  button:disabled * {
+    cursor: not-allowed;
+  }
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {

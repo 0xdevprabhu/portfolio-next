@@ -7,6 +7,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { profileData } from "@/data/profile";
 import { useTheme } from "../theme/ThemeProvider";
 import {
+  CameraApertureSvg,
+  CoderDeskCoffeeSvg,
+  SteamingCoffeeSvg,
+  TerminalHintDoodle,
+} from "../ui/AboutLottieSvgs";
+import {
   Terminal,
   MapPin,
   Mail,
@@ -17,7 +23,6 @@ import {
   FileCode2,
   User,
   Code2,
-  Coffee,
   Rocket,
   Sparkles,
   Flame,
@@ -209,73 +214,6 @@ function TechAppBadge({
           N
         </span>
       )}
-    </div>
-  );
-}
-
-function StudioDeskPedestal({ accentColor }: { accentColor: string }) {
-  return (
-    <div
-      className="relative mx-auto -mt-5 z-20 hidden sm:flex flex-col items-center pointer-events-none select-none"
-      aria-hidden="true"
-    >
-      <div className="relative flex items-end justify-center gap-6 px-10 pb-2">
-        {/* Sleek Isometric Laptop */}
-        <div className="relative">
-          <div className="relative mx-auto w-32 h-20 rounded-xl bg-gradient-to-br from-slate-700 via-slate-800 to-slate-950 p-[3px] shadow-xl border border-slate-400/40 dark:border-slate-600/50">
-            <div className="w-full h-full rounded-[9px] bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center relative overflow-hidden">
-              <div
-                className="absolute inset-0 opacity-25"
-                style={{
-                  background: `radial-gradient(circle at 50% 50%, ${accentColor}, transparent 72%)`,
-                }}
-              />
-              <span
-                className="relative font-mono font-black text-xl tracking-tighter"
-                style={{
-                  color: accentColor,
-                  textShadow: `0 0 16px ${accentColor}`,
-                }}
-              >
-                &lt;/&gt;
-              </span>
-            </div>
-          </div>
-          <div
-            className="mx-auto -mt-0.5 w-40 h-3 rounded-b-xl bg-gradient-to-r from-slate-300 via-slate-100 to-slate-300 dark:from-slate-600 dark:via-slate-400 dark:to-slate-600 shadow-lg border-t border-white/80"
-            style={{ transform: "perspective(180px) rotateX(45deg)" }}
-          />
-        </div>
-
-        {/* Ceramic Dev Mug & Desk Plant */}
-        <div className="flex items-end gap-3 -mb-0.5">
-          <div className="relative flex items-center">
-            <div className="w-10 h-11 rounded-b-xl rounded-t-sm bg-gradient-to-b from-white to-slate-200 dark:from-slate-700 dark:to-slate-800 border border-slate-200/80 dark:border-slate-600 shadow-md flex items-center justify-center">
-              <span className="font-mono text-[10px] font-bold text-slate-700 dark:text-slate-200">
-                &lt;/&gt;
-              </span>
-            </div>
-            <div className="w-2.5 h-5 rounded-r-full border-2 border-l-0 border-slate-300 dark:border-slate-600 -ml-0.5" />
-          </div>
-
-          <div className="relative flex flex-col items-center">
-            <div className="relative w-10 h-8 flex items-end justify-center -mb-1">
-              <span
-                className="w-3.5 h-6 bg-emerald-500 rounded-full origin-bottom shadow-xs"
-                style={{ transform: "rotate(-26deg)" }}
-              />
-              <span className="w-3.5 h-7 bg-emerald-600 rounded-full z-10 -mx-1.5 shadow-xs" />
-              <span
-                className="w-3.5 h-6 bg-emerald-400 rounded-full origin-bottom shadow-xs"
-                style={{ transform: "rotate(26deg)" }}
-              />
-            </div>
-            <div className="w-9 h-7 rounded-b-lg bg-gradient-to-b from-slate-200 to-slate-300 dark:from-slate-600 dark:to-slate-700 border-t-2 border-white/70 shadow-md" />
-          </div>
-        </div>
-      </div>
-
-      <div className="w-[92%] max-w-md h-5 rounded-full bg-gradient-to-b from-white to-slate-200/90 dark:from-slate-800 dark:to-slate-900 border border-white/90 dark:border-slate-700/70 shadow-[0_18px_36px_-10px_rgba(15,23,42,0.18)]" />
     </div>
   );
 }
@@ -827,23 +765,13 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                   transition={{ duration: 0.22 }}
                   className="relative pt-8 pr-4"
                 >
+                  {/* Hand-Drawn Corner Doodle Arrow pointing to Terminal */}
+                  <div className="absolute -top-6 left-0 z-30">
+                    <TerminalHintDoodle primaryColor={currentColorTheme.primary} />
+                  </div>
+
                   {/* Floating Orbit Tech Icons */}
                   <div className="pointer-events-none" aria-hidden="true">
-                    <svg
-                      className="w-14 h-12 absolute -top-2 left-2 text-slate-400 dark:text-slate-500 z-20"
-                      viewBox="0 0 64 52"
-                      fill="none"
-                    >
-                      <path
-                        d="M6 42C8 20 26 8 54 14M54 14L46 9M54 14L48 22"
-                        stroke={currentColorTheme.primary}
-                        strokeOpacity="0.65"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-
                     {FLOATING_TECH_TILES.map((tile) => (
                       <div
                         key={tile.name}
@@ -968,7 +896,10 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                     </form>
                   </div>
 
-                  <StudioDeskPedestal accentColor={currentColorTheme.accent} />
+                  <CoderDeskCoffeeSvg
+                    primaryColor={currentColorTheme.primary}
+                    accentColor={currentColorTheme.accent}
+                  />
                 </motion.div>
               ) : (
                 <motion.div
@@ -993,6 +924,14 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                         <Camera className="w-3 h-3 text-amber-300" />
                         <span>SNAP // 2026</span>
                       </span>
+                      {/* Animated Camera Shutter / Aperture SVG */}
+                      <div className="absolute bottom-2.5 right-2.5 p-1 rounded-full bg-slate-950/55 backdrop-blur-xs shadow-lg">
+                        <CameraApertureSvg
+                          primaryColor={currentColorTheme.primary}
+                          accentColor={currentColorTheme.accent}
+                          size={50}
+                        />
+                      </div>
                     </div>
 
                     <div className="pt-4 space-y-1 text-center">
@@ -1070,7 +1009,7 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                         </p>
                       </div>
                       <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                        <Coffee className="w-6 h-6" />
+                        <SteamingCoffeeSvg className="w-7 h-7 text-white" />
                       </div>
                     </div>
                   </div>
@@ -1137,14 +1076,23 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
               >
                 {/* Compact Portrait + Title Row */}
                 <div className="flex items-center gap-3.5">
-                  <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0">
-                    <Image
-                      src={profileData.avatar}
-                      alt={profileData.name}
-                      fill
-                      className="object-cover object-top"
-                      sizes="56px"
-                    />
+                  <div className="relative shrink-0">
+                    <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                      <Image
+                        src={profileData.avatar}
+                        alt={profileData.name}
+                        fill
+                        className="object-cover object-top"
+                        sizes="56px"
+                      />
+                    </div>
+                    <div className="absolute -bottom-2 -right-2 pointer-events-none">
+                      <CameraApertureSvg
+                        primaryColor={currentColorTheme.primary}
+                        accentColor={currentColorTheme.accent}
+                        size={28}
+                      />
+                    </div>
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">
@@ -1182,9 +1130,8 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                       FUEL RATIO
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
-                      <Coffee
-                        className="w-3.5 h-3.5 shrink-0"
-                        style={{ color: currentColorTheme.primary }}
+                      <SteamingCoffeeSvg
+                        className="w-4 h-4 shrink-0"
                       />
                       <span>3 Coffee : 1 Ship</span>
                     </span>
@@ -1270,15 +1217,22 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                   ))}
                 </div>
 
-                {/* Compact Stack Strip */}
-                <div className="px-4 py-3 bg-[#12172c] border-t border-slate-800 flex items-center justify-center gap-2.5 flex-wrap">
-                  {FLOATING_TECH_TILES.map((tile) => (
-                    <TechAppBadge
-                      key={tile.name}
-                      tile={tile}
-                      sizeClass="w-9 h-9"
-                    />
-                  ))}
+                {/* Compact Stack Strip + Animated Mini Coder Desk */}
+                <div className="px-4 pt-3 pb-1 bg-[#12172c] border-t border-slate-800 space-y-2">
+                  <div className="flex items-center justify-center gap-2.5 flex-wrap">
+                    {FLOATING_TECH_TILES.map((tile) => (
+                      <TechAppBadge
+                        key={tile.name}
+                        tile={tile}
+                        sizeClass="w-9 h-9"
+                      />
+                    ))}
+                  </div>
+                  <CoderDeskCoffeeSvg
+                    primaryColor={currentColorTheme.primary}
+                    accentColor={currentColorTheme.accent}
+                    compact
+                  />
                 </div>
               </motion.div>
             )}
@@ -1306,6 +1260,14 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                       clear
                     </button>
                   )}
+                </div>
+
+                {/* Hand-Drawn Scroll Arrow Hint pointing to chips */}
+                <div className="bg-[#0e1326]">
+                  <TerminalHintDoodle
+                    primaryColor={currentColorTheme.accent}
+                    compact
+                  />
                 </div>
 
                 {/* Clickable Command Chips */}

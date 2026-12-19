@@ -13,6 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { useTheme } from "../theme/ThemeProvider";
+import { StreakFlameSvg } from "../ui/SkillsLottieSvgs";
 import type { ContributionDay, GitHubActivityData } from "@/lib/github";
 
 const MONTH_NAMES = [
@@ -353,8 +354,12 @@ export function GitHubActivityCard({ initialData }: GitHubActivityCardProps) {
       {/* Live Telemetry Stat Cards */}
       <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800/90 flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 shrink-0">
-            <Flame className="h-4 w-4" />
+          <div className="p-2 rounded-xl bg-orange-500/15 text-orange-400 shrink-0">
+            {(data?.stats.longestStreak ?? 0) > 0 ? (
+              <StreakFlameSvg className="h-4 w-4" />
+            ) : (
+              <Flame className="h-4 w-4" />
+            )}
           </div>
           <div className="min-w-0">
             <p className="text-[11px] text-slate-400 truncate">Total Contributions</p>
@@ -382,8 +387,13 @@ export function GitHubActivityCard({ initialData }: GitHubActivityCardProps) {
           </div>
           <div className="min-w-0">
             <p className="text-[11px] text-slate-400 truncate">Longest Streak</p>
-            <p className="text-base sm:text-lg font-extrabold text-white">
-              {isLoading ? "—" : `${data?.stats.longestStreak ?? 0} days`}
+            <p className="text-base sm:text-lg font-extrabold text-white inline-flex items-center gap-1.5">
+              <span>
+                {isLoading ? "—" : `${data?.stats.longestStreak ?? 0} days`}
+              </span>
+              {!isLoading && (data?.stats.longestStreak ?? 0) > 0 && (
+                <StreakFlameSvg className="w-4 h-4 shrink-0" />
+              )}
             </p>
           </div>
         </div>

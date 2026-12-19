@@ -2,7 +2,8 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useTheme } from "../theme/ThemeProvider";
-import { Bot, Send, Loader2, Sparkles, User, Minimize2 } from "lucide-react";
+import { Send, Sparkles, User, Minimize2 } from "lucide-react";
+import { LivingBotSvg, ThinkingDotsSvg } from "./LivingBotSvg";
 
 interface Message {
   id: string;
@@ -82,8 +83,8 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
         style={{ backgroundColor: currentColorTheme.primary }}
       >
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-full bg-white/20">
-            <Bot className="h-4 w-4" />
+          <div className="p-1 rounded-full bg-white/20">
+            <LivingBotSvg className="h-5 w-5" />
           </div>
           <div>
             <h4 className="font-bold text-sm leading-tight flex items-center gap-1.5">
@@ -114,7 +115,7 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
                 className="h-6 w-6 rounded-full flex items-center justify-center text-white shrink-0 text-xs"
                 style={{ backgroundColor: currentColorTheme.primary }}
               >
-                <Bot className="h-3.5 w-3.5" />
+                <LivingBotSvg className="h-4 w-4" />
               </div>
             )}
 
@@ -143,11 +144,10 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
               className="h-6 w-6 rounded-full flex items-center justify-center text-white shrink-0"
               style={{ backgroundColor: currentColorTheme.primary }}
             >
-              <Bot className="h-3.5 w-3.5" />
+              <LivingBotSvg className="h-4 w-4" />
             </div>
-            <div className="p-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-              <span>Thinking...</span>
+            <div className="px-3 py-2 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5">
+              <ThinkingDotsSvg color={currentColorTheme.primary} className="w-8 h-3.5" />
             </div>
           </div>
         )}

@@ -8,6 +8,11 @@ import { Project } from "@/types";
 import { useTheme } from "../theme/ThemeProvider";
 import { ProjectCaseStudyDrawer } from "./ProjectCaseStudyDrawer";
 import {
+  AiSparkleOrbitBadge,
+  PipelineBlueprintTrack,
+  WireframeLoadingSvg,
+} from "../ui/ProjectsLottieSvgs";
+import {
   ExternalLink,
   Github,
   Building,
@@ -81,9 +86,13 @@ function BentoProjectCard({
 }: BentoProjectCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [viewportMode, setViewportMode] = useState<"desktop" | "mobile">("desktop");
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   const isPersonal = project.category === "personal";
-  const isAI = project.badge?.toLowerCase().includes("ai");
+  const isAI =
+    Boolean(project.badge?.toLowerCase().includes("ai")) ||
+    project.title.toLowerCase().includes("ai") ||
+    project.title.toLowerCase().includes("chessmate");
   const hostname = extractHostname(project.liveUrl);
   const maxVisibleTags = isFeaturedBento ? 4 : 3;
   const visibleTags = project.tags.slice(0, maxVisibleTags);
@@ -201,13 +210,26 @@ function BentoProjectCard({
             isFeaturedBento ? "h-52 sm:h-56 lg:h-full lg:min-h-[270px]" : "h-48"
           }`}
         >
+          {/* Self-drawing SVG Wireframe Sketch while screenshot loads */}
+          {!imgLoaded && (
+            <div className="absolute inset-0 z-10">
+              <WireframeLoadingSvg
+                primaryColor={primaryColor}
+                compact={viewportMode === "mobile"}
+              />
+            </div>
+          )}
+
           {viewportMode === "desktop" ? (
             <PortfolioImage
               src={project.image}
               alt={project.title}
               fill
               loading="eager"
-              className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+              onLoad={() => setImgLoaded(true)}
+              className={`object-cover transition-all duration-300 ease-out group-hover:scale-105 ${
+                imgLoaded ? "opacity-100" : "opacity-0"
+              }`}
               sizes={
                 isFeaturedBento
                   ? "(max-width: 1200px) 80vw, 55vw"
@@ -222,7 +244,10 @@ function BentoProjectCard({
                 alt={`${project.title} Mobile Preview`}
                 fill
                 loading="eager"
-                className="object-cover object-top"
+                onLoad={() => setImgLoaded(true)}
+                className={`object-cover object-top transition-opacity duration-300 ${
+                  imgLoaded ? "opacity-100" : "opacity-0"
+                }`}
                 sizes="150px"
               />
             </div>
@@ -274,7 +299,7 @@ function BentoProjectCard({
                 style={{ backgroundColor: primaryColor }}
               >
                 {isAI ? (
-                  <Sparkles className="h-3 w-3" />
+                  <AiSparkleOrbitBadge className="h-3.5 w-3.5 shrink-0" />
                 ) : (
                   <User className="h-3 w-3" />
                 )}
@@ -740,10 +765,17 @@ export function ProjectsSection() {
                     </div>
                     <div className="p-3 space-y-1">
                       <span
-                        className="text-[9.5px] font-mono font-bold uppercase truncate block"
+                        className="text-[9.5px] font-mono font-bold uppercase truncate inline-flex items-center gap-1"
                         style={{ color: currentColorTheme.primary }}
                       >
-                        {proj.company ? "Noxlay" : proj.badge || "Personal"}
+                        {(proj.badge?.toLowerCase().includes("ai") ||
+                          proj.title.toLowerCase().includes("ai") ||
+                          proj.title.toLowerCase().includes("chessmate")) && (
+                          <AiSparkleOrbitBadge className="w-3 h-3 shrink-0" />
+                        )}
+                        <span className="truncate">
+                          {proj.company ? "Noxlay" : proj.badge || "Personal"}
+                        </span>
                       </span>
                       <h4 className="text-xs font-extrabold text-slate-900 dark:text-white line-clamp-1">
                         {proj.title}
@@ -829,8 +861,14 @@ export function ProjectsSection() {
 
           {/* Connected Step Nodes */}
           <div className="relative mb-6">
-            {/* Desktop Animated Connector Line */}
-            <div className="hidden lg:block absolute left-[10%] right-[10%] top-7 h-[3px] rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            {/* Animated Blueprint Dashed Track + Tiny Rocket Pulse (Desktop & Mobile) */}
+            <PipelineBlueprintTrack
+              primaryColor={currentColorTheme.primary}
+              accentColor={currentColorTheme.accent}
+            />
+
+            {/* Progress Fill Line */}
+            <div className="hidden lg:block absolute left-[10%] right-[10%] top-[28px] h-[3px] rounded-full overflow-hidden pointer-events-none">
               <motion.div
                 className="h-full rounded-full"
                 style={{
@@ -858,10 +896,16 @@ export function ProjectsSection() {
                     aria-pressed={isActive}
                     className="group flex flex-col items-center text-center focus:outline-none"
                   >
-                    <div
-                      className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl border-2 flex items-center justify-center transition-all duration-200 ${
+                    <motion.div
+                      animate={
                         isActive
-                          ? "text-white scale-110 shadow-lg"
+                          ? { scale: [1, 1.18, 1.08], y: [0, -4, 0] }
+                          : { scale: 1, y: 0 }
+                      }
+                      transition={{ duration: 0.38, ease: "easeOut" }}
+                      className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl border-2 flex items-center justify-center transition-colors duration-200 ${
+                        isActive
+                          ? "text-white shadow-lg"
                           : isPassed
                             ? "bg-white dark:bg-slate-900 text-primary"
                             : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-400 group-hover:scale-105"
@@ -871,7 +915,7 @@ export function ProjectsSection() {
                           ? {
                               backgroundColor: currentColorTheme.primary,
                               borderColor: currentColorTheme.primary,
-                              boxShadow: `0 10px 24px -6px ${currentColorTheme.primary}80`,
+                              boxShadow: `0 12px 28px -4px ${currentColorTheme.primary}99`,
                             }
                           : isPassed
                             ? {
@@ -882,7 +926,7 @@ export function ProjectsSection() {
                       }
                     >
                       <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
+                    </motion.div>
 
                     <span
                       className={`mt-2 text-[10px] sm:text-xs font-mono font-bold ${

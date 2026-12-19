@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { X, Download, FileText, ExternalLink } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { X, FileText, ExternalLink } from "lucide-react";
 import { useTheme } from "../theme/ThemeProvider";
+import { DownloadMorphCheckSvg } from "./SystemLottieSvgs";
 
 interface ResumeModalProps {
   isOpen: boolean;
@@ -16,6 +17,12 @@ export function ResumeModal({
   pdfUrl = "/assets/documents/Prabhu_P_Resume.pdf",
 }: ResumeModalProps) {
   const { currentColorTheme } = useTheme();
+  const [downloaded, setDownloaded] = useState(false);
+
+  const handleDownloadClick = () => {
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 2600);
+  };
 
   // Close on Escape key press
   useEffect(() => {
@@ -67,12 +74,15 @@ export function ResumeModal({
             <a
               href={pdfUrl}
               download
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-90 whitespace-nowrap"
-              style={{ backgroundColor: currentColorTheme.primary }}
+              onClick={handleDownloadClick}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-white shadow-xs transition-all hover:opacity-90 whitespace-nowrap"
+              style={{
+                backgroundColor: downloaded ? "#10b981" : currentColorTheme.primary,
+              }}
             >
-              <Download className="h-3.5 w-3.5 shrink-0" />
-              <span className="sm:hidden">PDF</span>
-              <span className="hidden sm:inline">Download PDF</span>
+              <DownloadMorphCheckSvg downloaded={downloaded} className="h-3.5 w-3.5 shrink-0" />
+              <span className="sm:hidden">{downloaded ? "Saved!" : "PDF"}</span>
+              <span className="hidden sm:inline">{downloaded ? "Downloaded!" : "Download PDF"}</span>
             </a>
             <button
               type="button"

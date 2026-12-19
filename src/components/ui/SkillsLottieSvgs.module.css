@@ -1,0 +1,201 @@
+/* GPU-accelerated keyframes for Skills Section Lottie-style inline SVGs */
+
+/* 1. Data-Flow Connector Energy Lines */
+.energyFlowActive {
+  stroke-dasharray: 6 6;
+  animation: energyDash 1.1s linear infinite;
+}
+
+.energyFlowIdle {
+  stroke-dasharray: 4 7;
+  opacity: 0.35;
+}
+
+@keyframes energyDash {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hubCorePulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hubRingPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes hubRingPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.12;
+  }
+}
+
+/* 2. Category Mini-Badge Loops */
+
+/* Frontend: gently expanding/stacking layers */
+.layerTop {
+  animation: layerLiftTop 2.2s ease-in-out infinite;
+}
+
+.layerBottom {
+  animation: layerLiftBottom 2.2s ease-in-out infinite;
+}
+
+@keyframes layerLiftTop {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.8px);
+  }
+}
+
+@keyframes layerLiftBottom {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(1.8px);
+  }
+}
+
+/* Backend: rotating gear + db pulse */
+.gearSpin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinSlow 4.5s linear infinite;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dbRingPulse {
+  animation: softOpacity 2s ease-in-out infinite;
+}
+
+@keyframes softOpacity {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* AI & LLM: twinkling 4-point star constellation */
+.starTwinkleA {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starPop 2s ease-in-out infinite;
+}
+
+.starTwinkleB {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starPop 2s ease-in-out 0.65s infinite;
+}
+
+.starTwinkleC {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starPop 2s ease-in-out 1.3s infinite;
+}
+
+@keyframes starPop {
+  0%, 100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.18) rotate(18deg);
+    opacity: 1;
+  }
+}
+
+/* DevOps: infinity loop traveling comet dot */
+.infinityComet {
+  stroke-dasharray: 7 48;
+  animation: infinityDash 2.2s linear infinite;
+}
+
+@keyframes infinityDash {
+  0% {
+    stroke-dashoffset: 55;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 3. GitHub Card Streak Flame (2-path flicker scale/skew loop) */
+.flameOuter {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: flameFlickerOuter 1.35s ease-in-out infinite;
+}
+
+.flameInner {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: flameFlickerInner 0.95s ease-in-out infinite;
+}
+
+@keyframes flameFlickerOuter {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1) skewX(0deg);
+  }
+  25% {
+    transform: scaleY(1.08) scaleX(0.95) skewX(-3deg);
+  }
+  55% {
+    transform: scaleY(0.94) scaleX(1.04) skewX(2.5deg);
+  }
+  80% {
+    transform: scaleY(1.05) scaleX(0.97) skewX(-1.5deg);
+  }
+}
+
+@keyframes flameFlickerInner {
+  0%, 100% {
+    transform: scaleY(0.96) skewX(1.5deg);
+    opacity: 0.9;
+  }
+  45% {
+    transform: scaleY(1.14) skewX(-3deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scaleY(0.9) skewX(2deg);
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .energyFlowActive,
+  .hubCorePulse,
+  .layerTop,
+  .layerBottom,
+  .gearSpin,
+  .dbRingPulse,
+  .starTwinkleA,
+  .starTwinkleB,
+  .starTwinkleC,
+  .infinityComet,
+  .flameOuter,
+  .flameInner {
+    animation: none !important;
+  }
+}
