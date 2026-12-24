@@ -3,7 +3,6 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
-import { JsonLd } from "@/components/seo/JsonLd";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -127,12 +126,16 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/profile.webp", type: "image/webp" },
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512x512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [
-      { url: "/profile.webp", type: "image/webp" },
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
-    shortcut: "/profile.webp",
+    shortcut: "/favicon.ico",
   },
   manifest: "/manifest.webmanifest",
   openGraph: {
@@ -199,12 +202,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
-        {/* Canonical link */}
-        <link rel="canonical" href="https://0xdevprabhu.vercel.app/" />
-
-        {/* Structured Data (Schema.org / JSON-LD) */}
-        <JsonLd />
-
         {/* Anti-FOUC Theme & Session Intro Initialization Script */}
         <script
           dangerouslySetInnerHTML={{
@@ -228,7 +225,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased min-h-screen flex flex-col selection:bg-primary/20 selection:text-primary overflow-x-clip w-full max-w-full">
         <ThemeProvider>
-          <LoadingScreen minDuration={1700} />
+          <LoadingScreen minDuration={1050} />
           <ScrollProgress />
           {children}
         </ThemeProvider>

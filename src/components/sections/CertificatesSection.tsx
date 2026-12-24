@@ -81,7 +81,7 @@ const PASS_THEMES: Record<Certificate["category"], PassTheme> = {
 function VerifiedStamp({ accentHex }: { accentHex: string }) {
   return (
     <div
-      className={`${styles.verifiedSealBadge} inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] font-mono font-extrabold uppercase tracking-widest -rotate-2 shadow-xs select-none`}
+      className={`${styles.verifiedSealBadge} inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] font-mono font-extrabold uppercase tracking-widest -rotate-2 shadow-sm select-none`}
       style={{
         borderColor: `${accentHex}55`,
         backgroundColor: `${accentHex}14`,
@@ -197,7 +197,7 @@ function HoloCertificateCard({
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>{passTheme.pillText}</span>
           </span>
-          <span className="text-[10px] font-mono font-bold bg-black/20 px-2 py-0.5 rounded-full backdrop-blur-xs">
+          <span className="text-[10px] font-mono font-bold bg-black/20 px-2 py-0.5 rounded-full backdrop-blur-[2px]">
             {serial}
           </span>
         </div>

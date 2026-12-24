@@ -75,7 +75,7 @@ export function ResumeModal({
               href={pdfUrl}
               download
               onClick={handleDownloadClick}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-white shadow-xs transition-all hover:opacity-90 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-white shadow-sm transition-all hover:opacity-90 whitespace-nowrap"
               style={{
                 backgroundColor: downloaded ? "#10b981" : currentColorTheme.primary,
               }}

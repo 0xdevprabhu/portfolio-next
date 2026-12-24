@@ -9,7 +9,7 @@ import { AboutSection } from "@/components/sections/AboutSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { InsightsTickerSection } from "@/components/sections/InsightsTickerSection";
+import { InsightsTickerSection, type InsightTickerItem } from "@/components/sections/InsightsTickerSection";
 import { CertificatesSection } from "@/components/sections/CertificatesSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Footer } from "@/components/layout/Footer";
@@ -35,9 +35,15 @@ const ProfilePhotoOverlay = dynamic(
 
 interface HomeClientProps {
   initialGitHubData?: GitHubActivityData;
+  insightsMeta: InsightTickerItem[];
+  totalInsightsCount: number;
 }
 
-export function HomeClient({ initialGitHubData }: HomeClientProps) {
+export function HomeClient({
+  initialGitHubData,
+  insightsMeta,
+  totalInsightsCount,
+}: HomeClientProps) {
   const [selectedCertificate, setSelectedCertificate] = useState<{
     fileUrl: string | null;
     fileUrls?: string[];
@@ -88,12 +94,13 @@ export function HomeClient({ initialGitHubData }: HomeClientProps) {
         <HeroSection
           onOpenResumePreview={() => setIsResumeModalOpen(true)}
           onOpenPhotoPreview={() => setIsPhotoOverlayOpen(true)}
+          onOpenChatbot={() => setIsChatbotOpen(true)}
         />
         <AboutSection onOpenResumePreview={() => setIsResumeModalOpen(true)} />
         <SkillsSection initialGitHubData={initialGitHubData} />
         <ExperienceSection onOpenCertificatePreview={handleOpenCertificate} />
         <ProjectsSection />
-        <InsightsTickerSection />
+        <InsightsTickerSection notes={insightsMeta} totalCount={totalInsightsCount} />
         <CertificatesSection onOpenCertificatePreview={handleOpenCertificate} />
         <ContactSection />
       </main>

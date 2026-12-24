@@ -314,7 +314,7 @@ export function ProjectCaseStudyDrawer({
                       aria-label="Desktop Preview"
                       className={`p-1 rounded-md transition-colors ${
                         previewDevice === "desktop"
-                          ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
+                          ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
                           : "text-slate-400 hover:text-slate-700"
                       }`}
                     >
@@ -326,7 +326,7 @@ export function ProjectCaseStudyDrawer({
                       aria-label="Mobile Preview"
                       className={`p-1 rounded-md transition-colors ${
                         previewDevice === "mobile"
-                          ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
+                          ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
                           : "text-slate-400 hover:text-slate-700"
                       }`}
                     >

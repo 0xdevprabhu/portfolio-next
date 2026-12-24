@@ -99,7 +99,7 @@ export function ThemeCustomizerModal() {
                     onClick={toggleDarkMode}
                     className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[14px] border text-xs font-semibold transition-colors whitespace-nowrap ${
                       isDarkMode
-                        ? "bg-slate-800 border-slate-700 text-amber-300 shadow-xs"
+                        ? "bg-slate-800 border-slate-700 text-amber-300 shadow-sm"
                         : "bg-slate-50 border-slate-200 text-amber-600 hover:bg-slate-100"
                     }`}
                   >
@@ -116,7 +116,7 @@ export function ThemeCustomizerModal() {
                     onClick={toggleFastTrack}
                     className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[14px] border text-xs font-semibold transition-colors whitespace-nowrap ${
                       isFastTrack
-                        ? "bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-300 shadow-xs"
+                        ? "bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-300 shadow-sm"
                         : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                   >
@@ -140,7 +140,7 @@ export function ThemeCustomizerModal() {
                   </span>
                 </div>
 
-                <div className="rounded-[14px] p-3.5 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-2.5">
+                <div className="rounded-[14px] p-3.5 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-sm space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span
@@ -246,7 +246,7 @@ export function ThemeCustomizerModal() {
                         onClick={() => setColorThemeById(theme.id)}
                         className={`group flex items-center gap-2 px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-[14px] border text-left transition-colors ${
                           isSelected
-                            ? "bg-slate-50 dark:bg-slate-800/90 shadow-xs"
+                            ? "bg-slate-50 dark:bg-slate-800/90 shadow-sm"
                             : "border-slate-200/85 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
                         }`}
                         style={
@@ -259,7 +259,7 @@ export function ThemeCustomizerModal() {
                         }
                       >
                         <span
-                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs"
+                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white shadow-sm"
                           style={{
                             background: `linear-gradient(135deg, ${theme.accent}, ${theme.primary})`,
                           }}

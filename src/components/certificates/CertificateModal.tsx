@@ -198,7 +198,7 @@ export function CertificateModal({
               href={activeFile}
               download
               aria-label="Download certificate"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-90 shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90 shrink-0"
               style={{ backgroundColor: currentColorTheme.primary }}
             >
               <Download className="h-3.5 w-3.5" />

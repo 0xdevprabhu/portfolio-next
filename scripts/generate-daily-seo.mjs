@@ -38,8 +38,11 @@ const INSIGHTS_FILE = path.join(process.cwd(), "src", "data", "insights.ts");
 const existingFileContent = fs.readFileSync(INSIGHTS_FILE, "utf8");
 
 const existingTitles = [
-  ...existingFileContent.matchAll(/title:\s*"([^"]+)"/g),
+  ...existingFileContent.matchAll(/"?title"?\s*:\s*"([^"]+)"/g),
 ].map((m) => m[1]);
+const normalizedExistingTitles = new Set(
+  existingTitles.map((t) => t.trim().toLowerCase().replace(/\s+/g, " "))
+);
 
 const todayISO = new Date().toISOString().split("T")[0];
 
@@ -210,6 +213,25 @@ async function run() {
     .trim();
 
   const newInsight = JSON.parse(cleanedJson);
+
+  if (
+    !newInsight?.title ||
+    !newInsight?.slug ||
+    !Array.isArray(newInsight?.content) ||
+    newInsight.content.length === 0
+  ) {
+    throw new Error("Generated insight JSON is missing required fields.");
+  }
+
+  const normalizedTitle = newInsight.title
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+  if (normalizedExistingTitles.has(normalizedTitle)) {
+    throw new Error(
+      `Duplicate insight title rejected: "${newInsight.title}"`
+    );
+  }
 
   const safeSlug = `${newInsight.slug
     .toLowerCase()

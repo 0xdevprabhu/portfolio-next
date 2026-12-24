@@ -138,7 +138,7 @@ function BentoProjectCard({
           "perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))",
         transition: "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease",
       }}
-      className={`group relative rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-2xl cursor-pointer flex flex-col text-left focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+      className={`group relative rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-2xl cursor-pointer flex flex-col text-left focus:outline-none focus:ring-2 focus:ring-primary/50 ${
         isFeaturedBento ? "md:col-span-2 lg:flex-row" : ""
       }`}
     >
@@ -182,7 +182,7 @@ function BentoProjectCard({
               title="Desktop view"
               className={`p-1 rounded-md transition-colors ${
                 viewportMode === "desktop"
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
+                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
                   : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               }`}
             >
@@ -195,7 +195,7 @@ function BentoProjectCard({
               title="Mobile view"
               className={`p-1 rounded-md transition-colors ${
                 viewportMode === "mobile"
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
+                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
                   : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               }`}
             >
@@ -306,7 +306,7 @@ function BentoProjectCard({
                 <span>{project.badge || "Personal"}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 shadow-sm">
                 <Building className="h-3 w-3 text-primary" />
                 <span>{isFeaturedBento ? "Featured Production" : "Noxlay Cyber Tech"}</span>
               </span>
@@ -465,7 +465,7 @@ export function ProjectsSection() {
               onClick={() => handleFilterChange("all")}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 filter === "all"
-                  ? "text-white shadow-xs"
+                  ? "text-white shadow-sm"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
               }`}
               style={filter === "all" ? { backgroundColor: currentColorTheme.primary } : {}}
@@ -477,7 +477,7 @@ export function ProjectsSection() {
               onClick={() => handleFilterChange("company")}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 filter === "company"
-                  ? "text-white shadow-xs"
+                  ? "text-white shadow-sm"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
               }`}
               style={filter === "company" ? { backgroundColor: currentColorTheme.primary } : {}}
@@ -489,7 +489,7 @@ export function ProjectsSection() {
               onClick={() => handleFilterChange("personal")}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 filter === "personal"
-                  ? "text-white shadow-xs"
+                  ? "text-white shadow-sm"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
               }`}
               style={filter === "personal" ? { backgroundColor: currentColorTheme.primary } : {}}
@@ -501,7 +501,7 @@ export function ProjectsSection() {
               onClick={() => handleFilterChange("tool")}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 filter === "tool"
-                  ? "text-white shadow-xs"
+                  ? "text-white shadow-sm"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
               }`}
               style={filter === "tool" ? { backgroundColor: currentColorTheme.primary } : {}}
@@ -590,7 +590,7 @@ export function ProjectsSection() {
                   onClick={() => setMobileViewMode("deck")}
                   className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
                     mobileViewMode === "deck"
-                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
+                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
                       : "text-slate-500 dark:text-slate-400"
                   }`}
                 >
@@ -602,7 +602,7 @@ export function ProjectsSection() {
                   onClick={() => setMobileViewMode("grid")}
                   className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
                     mobileViewMode === "grid"
-                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
+                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
                       : "text-slate-500 dark:text-slate-400"
                   }`}
                 >
@@ -722,7 +722,7 @@ export function ProjectsSection() {
                   <button
                     type="button"
                     onClick={() => advanceDeck(-1)}
-                    className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-xs active:scale-95 transition-transform"
+                    className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm active:scale-95 transition-transform"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Prev</span>
@@ -751,7 +751,7 @@ export function ProjectsSection() {
                     key={proj.id}
                     type="button"
                     onClick={() => setDrawerProject(proj)}
-                    className="group text-left rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 shadow-xs active:scale-[0.98] transition-transform flex flex-col"
+                    className="group text-left rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 shadow-sm active:scale-[0.98] transition-transform flex flex-col"
                   >
                     <div className="relative w-full h-28 bg-slate-100 dark:bg-slate-800">
                       <PortfolioImage
@@ -813,7 +813,7 @@ export function ProjectsSection() {
               {utilityToolsData.map((tool) => (
                 <div
                   key={tool.id}
-                  className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-3 sm:space-y-4 md:hover:-translate-y-1"
+                  className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-3 sm:space-y-4 md:hover:-translate-y-1"
                 >
                   <div>
                     <span className="inline-block text-[9.5px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 mb-2.5">

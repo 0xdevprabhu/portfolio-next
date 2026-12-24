@@ -514,7 +514,7 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
           <div className="inline-flex items-center gap-3">
             <span className="hidden sm:block w-12 h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-slate-700" />
             <span
-              className="text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/70 shadow-xs"
+              className="text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/70 shadow-sm"
               style={{ color: currentColorTheme.primary }}
             >
               Who Am I?
@@ -724,7 +724,7 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                 </Link>
 
                 <div
-                  className="inline-flex items-center rounded-full bg-white dark:bg-slate-900 border-[1.75px] overflow-hidden shadow-xs transition-all duration-300 hover:-translate-y-0.5"
+                  className="inline-flex items-center rounded-full bg-white dark:bg-slate-900 border-[1.75px] overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-0.5"
                   style={{ borderColor: `${currentColorTheme.primary}85` }}
                 >
                   <a
@@ -920,12 +920,12 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
                         className="object-cover object-top"
                         sizes="280px"
                       />
-                      <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 text-white text-[10px] font-mono font-bold backdrop-blur-xs">
+                      <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 text-white text-[10px] font-mono font-bold backdrop-blur-[2px]">
                         <Camera className="w-3 h-3 text-amber-300" />
                         <span>SNAP // 2026</span>
                       </span>
                       {/* Animated Camera Shutter / Aperture SVG */}
-                      <div className="absolute bottom-2.5 right-2.5 p-1 rounded-full bg-slate-950/55 backdrop-blur-xs shadow-lg">
+                      <div className="absolute bottom-2.5 right-2.5 p-1 rounded-full bg-slate-950/55 backdrop-blur-[2px] shadow-lg">
                         <CameraApertureSvg
                           primaryColor={currentColorTheme.primary}
                           accentColor={currentColorTheme.accent}
@@ -1025,7 +1025,7 @@ export function AboutSection({ onOpenResumePreview }: AboutSectionProps) {
           <div
             role="tablist"
             aria-label="Mobile About View"
-            className="grid grid-cols-3 p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 shadow-xs"
+            className="grid grid-cols-3 p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 shadow-sm"
           >
             {(
               [

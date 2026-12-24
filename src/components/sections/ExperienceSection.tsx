@@ -478,7 +478,7 @@ export function ExperienceSection({
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-3 py-1 rounded-full text-white shadow-xs"
+                            className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-3 py-1 rounded-full text-white shadow-sm"
                             style={{
                               backgroundColor:
                                 activeExp.type === "work"
@@ -550,7 +550,7 @@ export function ExperienceSection({
                             {activeExp.skills.map((skill) => (
                               <span
                                 key={skill}
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 shadow-sm"
                               >
                                 <CheckCircle2
                                   className="h-3.5 w-3.5 shrink-0"
@@ -715,7 +715,7 @@ export function ExperienceSection({
                     className={`rounded-2xl bg-white dark:bg-slate-900 border transition-all duration-200 overflow-hidden ${
                       isExpanded
                         ? "border-slate-300 dark:border-slate-700 shadow-lg"
-                        : "border-slate-200/80 dark:border-slate-800 shadow-xs"
+                        : "border-slate-200/80 dark:border-slate-800 shadow-sm"
                     }`}
                   >
                     {/* Accordion Header Trigger */}

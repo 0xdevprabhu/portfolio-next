@@ -9,6 +9,67 @@ import { applyDynamicThemeCursors } from "@/lib/dynamicCursors";
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+const COLOR_ID_KEY = "prabhu_portfolio_color_id";
+const COLOR_LOCKED_KEY = "prabhu_portfolio_color_locked";
+const RADIUS_ID_KEY = "prabhu_portfolio_radius_id";
+
+function hexToRgb(hex: string): [number, number, number] | null {
+  const clean = hex.replace("#", "").trim();
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function hexToGlow(hex: string, alpha = 0.4): string {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return `rgba(2, 132, 199, ${alpha})`;
+  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+}
+
+function shiftHex(hex: string, delta: number): string {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+  const clamp = (n: number) => Math.max(0, Math.min(255, n + delta));
+  const toHex = (n: number) => clamp(n).toString(16).padStart(2, "0");
+  return `#${toHex(rgb[0])}${toHex(rgb[1])}${toHex(rgb[2])}`;
+}
+
+function resolveColorThemeById(id: string): ColorTheme | undefined {
+  const curated = curatedThemes.find((t) => t.id === id);
+  if (curated) return curated;
+
+  const swatch = fullColorSwatches.find((s) => s.id === id);
+  if (swatch) {
+    return {
+      id: swatch.id,
+      name: swatch.id,
+      primary: swatch.p,
+      dark: swatch.d,
+      accent: swatch.a,
+      glow: hexToGlow(swatch.p, 0.4),
+    };
+  }
+
+  if (id.startsWith("custom-")) {
+    const rawHex = `#${id.slice("custom-".length)}`;
+    if (/^#[0-9a-f]{6}$/i.test(rawHex)) {
+      return {
+        id,
+        name: `Custom ${rawHex}`,
+        primary: rawHex,
+        dark: shiftHex(rawHex, -36),
+        accent: shiftHex(rawHex, 42),
+        glow: hexToGlow(rawHex, 0.4),
+      };
+    }
+  }
+
+  return undefined;
+}
+
 interface ThemeContextType {
   isDarkMode: boolean;
   toggleDarkMode: () => void;
@@ -33,7 +94,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [currentRadius, setCurrentRadius] = useState<RadiusTheme>(radiusPresets[3]); // curved by default
   const [isThemeCustomizerOpen, setIsThemeCustomizerOpen] = useState<boolean>(false);
   const [isFastTrack, setIsFastTrack] = useState<boolean>(false);
-  const [isMounted, setIsMounted] = useState<boolean>(false);
 
   // Apply CSS Variables to root (including dynamic theme-matched native SVG cursors)
   const applyColorThemeVariables = (theme: ColorTheme, darkOverride?: boolean) => {
@@ -59,9 +119,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // On initial mount, read preferences before first paint to avoid color flash
   useIsomorphicLayoutEffect(() => {
-    setIsMounted(true);
     try {
-      // 1. Dark Mode: default to false (Light Mode) per prompt requirements
+      // 1. Dark Mode: default to false (Light Mode)
       const savedDark = localStorage.getItem("prabhu_portfolio_dark");
       if (savedDark !== null) {
         const isDark = savedDark === "true";
@@ -72,28 +131,39 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           document.documentElement.classList.remove("dark");
         }
       } else {
-        // Explicitly set light mode
         document.documentElement.classList.remove("dark");
       }
 
-      // 2. Color Theme: Auto-shuffle on every page refresh (different from previous)
-      const lastColorId = localStorage.getItem("prabhu_portfolio_color_id");
-      const availableThemes = curatedThemes.filter((t) => t.id !== lastColorId);
-      const chosenTheme =
-        availableThemes.length > 0
-          ? availableThemes[Math.floor(Math.random() * availableThemes.length)]
-          : curatedThemes[Math.floor(Math.random() * curatedThemes.length)];
-      setCurrentColorTheme(chosenTheme);
-      applyColorThemeVariables(chosenTheme);
-      try {
-        localStorage.setItem("prabhu_portfolio_color_id", chosenTheme.id);
-      } catch {}
+      // 2. Color Theme: honor explicitly chosen theme across refreshes; auto-shuffle otherwise
+      const lastColorId = localStorage.getItem(COLOR_ID_KEY);
+      const isColorLocked = localStorage.getItem(COLOR_LOCKED_KEY) === "true";
+      const restoredTheme =
+        isColorLocked && lastColorId ? resolveColorThemeById(lastColorId) : undefined;
 
-      // 3. Corner Radius: Keep fixed to Curved by default on every page load/refresh
-      const defaultCurvedRadius =
-        radiusPresets.find((r) => r.id === "curved") ?? radiusPresets[3];
-      setCurrentRadius(defaultCurvedRadius);
-      applyRadiusVariables(defaultCurvedRadius);
+      if (restoredTheme) {
+        setCurrentColorTheme(restoredTheme);
+        applyColorThemeVariables(restoredTheme);
+      } else {
+        const availableThemes = curatedThemes.filter((t) => t.id !== lastColorId);
+        const chosenTheme =
+          availableThemes.length > 0
+            ? availableThemes[Math.floor(Math.random() * availableThemes.length)]
+            : curatedThemes[Math.floor(Math.random() * curatedThemes.length)];
+        setCurrentColorTheme(chosenTheme);
+        applyColorThemeVariables(chosenTheme);
+        try {
+          localStorage.setItem(COLOR_ID_KEY, chosenTheme.id);
+        } catch {}
+      }
+
+      // 3. Corner Radius: restore saved preset if present, otherwise default to Curved
+      const savedRadiusId = localStorage.getItem(RADIUS_ID_KEY);
+      const resolvedRadius =
+        radiusPresets.find((r) => r.id === savedRadiusId) ??
+        radiusPresets.find((r) => r.id === "curved") ??
+        radiusPresets[3];
+      setCurrentRadius(resolvedRadius);
+      applyRadiusVariables(resolvedRadius);
 
       // 4. Fast Track
       const savedFastTrack = localStorage.getItem("fastTrackMode");
@@ -101,7 +171,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setIsFastTrack(true);
       }
     } catch {
-      // localStorage might fail in restricted iframe, fallback smoothly
       applyColorThemeVariables(curatedThemes[0]);
       applyRadiusVariables(radiusPresets[3]);
     }
@@ -137,44 +206,32 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const setColorThemeById = (id: string) => {
-    let themeToSet: ColorTheme | undefined = curatedThemes.find((t) => t.id === id);
-
-    if (!themeToSet) {
-      const swatch = fullColorSwatches.find((s) => s.id === id);
-      if (swatch) {
-        themeToSet = {
-          id: swatch.id,
-          name: swatch.id,
-          primary: swatch.p,
-          dark: swatch.d,
-          accent: swatch.a,
-          glow: `rgba(2, 132, 199, 0.4)`,
-        };
-      }
-    }
-
+    const themeToSet = resolveColorThemeById(id);
     if (themeToSet) {
       setCurrentColorTheme(themeToSet);
       applyColorThemeVariables(themeToSet);
       try {
-        localStorage.setItem("prabhu_portfolio_color_id", themeToSet.id);
+        localStorage.setItem(COLOR_ID_KEY, themeToSet.id);
+        localStorage.setItem(COLOR_LOCKED_KEY, "true");
       } catch {}
     }
   };
 
   const setCustomHexColor = (hex: string) => {
+    const normalized = hex.startsWith("#") ? hex : `#${hex}`;
     const customTheme: ColorTheme = {
-      id: "custom-" + hex.replace("#", ""),
-      name: "Custom " + hex,
-      primary: hex,
-      dark: hex,
-      accent: hex,
-      glow: `${hex}66`,
+      id: `custom-${normalized.slice(1).toLowerCase()}`,
+      name: `Custom ${normalized}`,
+      primary: normalized,
+      dark: shiftHex(normalized, -36),
+      accent: shiftHex(normalized, 42),
+      glow: hexToGlow(normalized, 0.4),
     };
     setCurrentColorTheme(customTheme);
     applyColorThemeVariables(customTheme);
     try {
-      localStorage.setItem("prabhu_portfolio_color_id", customTheme.id);
+      localStorage.setItem(COLOR_ID_KEY, customTheme.id);
+      localStorage.setItem(COLOR_LOCKED_KEY, "true");
     } catch {}
   };
 
@@ -184,13 +241,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setCurrentRadius(radius);
       applyRadiusVariables(radius);
       try {
-        localStorage.setItem("prabhu_portfolio_radius_id", radius.id);
+        localStorage.setItem(RADIUS_ID_KEY, radius.id);
       } catch {}
     }
   };
 
   const randomizeTheme = () => {
-    // Pick a different color theme than current (keep corner radius fixed to Curved)
     const availableThemes = curatedThemes.filter((t) => t.id !== currentColorTheme.id);
     const chosenTheme =
       availableThemes.length > 0
@@ -201,7 +257,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyColorThemeVariables(chosenTheme);
 
     try {
-      localStorage.setItem("prabhu_portfolio_color_id", chosenTheme.id);
+      localStorage.setItem(COLOR_ID_KEY, chosenTheme.id);
+      localStorage.removeItem(COLOR_LOCKED_KEY);
     } catch {}
   };
 

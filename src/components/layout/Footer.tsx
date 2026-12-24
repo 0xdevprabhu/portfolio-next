@@ -468,13 +468,13 @@ export function Footer({ onOpenPhotoPreview }: FooterProps = {}) {
 
             {/* Location + Live IST Available/Sleeping Indicator */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm">
                 <MapPin className="w-3.5 h-3.5" style={{ color: currentColorTheme.primary }} />
                 <span>Sivakasi, TN, India</span>
               </span>
 
               {istStatus.time && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 shadow-xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 shadow-sm">
                   {istStatus.isAwake ? (
                     <>
                       <span className="relative flex h-2 w-2">
@@ -539,7 +539,7 @@ export function Footer({ onOpenPhotoPreview }: FooterProps = {}) {
                   target={href.startsWith("mailto:") ? undefined : "_blank"}
                   rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                   aria-label={name}
-                  className="group flex items-center gap-2.5 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0"
+                  className="group flex items-center gap-2.5 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 min-w-0"
                 >
                   <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 transition-colors">
                     <Icon

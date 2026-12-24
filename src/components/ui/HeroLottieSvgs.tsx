@@ -556,3 +556,459 @@ export function HeroScrollIndicator({ primaryColor }: { primaryColor: string }) 
     </div>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* 4. Self-Drawing Double Signature Underline for Hero Name                   */
+/* -------------------------------------------------------------------------- */
+export function HeroSignatureUnderline({
+  primaryColor,
+  accentColor,
+}: {
+  primaryColor: string;
+  accentColor: string;
+}) {
+  return (
+    <svg
+      className="absolute right-0 bottom-0 w-44 sm:w-52 h-4 pointer-events-none overflow-visible"
+      viewBox="0 0 200 18"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        pathLength={1}
+        d="M4 13C56 4.5 124 3 194 8.5"
+        stroke={primaryColor}
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        className={styles.signaturePathA}
+      />
+      <path
+        pathLength={1}
+        d="M32 16C84 10.5 138 9.2 180 13"
+        stroke={accentColor}
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        opacity="0.78"
+        className={styles.signaturePathB}
+      />
+    </svg>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. Tiny 3-Bar GPU Equalizer Waveform (Hero Proof Pulse Chip)               */
+/* -------------------------------------------------------------------------- */
+export function HeroLiveWaveform({ color }: { color: string }) {
+  return (
+    <svg
+      width="14"
+      height="12"
+      viewBox="0 0 14 12"
+      fill="none"
+      className="shrink-0"
+      aria-hidden="true"
+    >
+      <rect x="1" y="2" width="2.4" height="9" rx="1.2" fill={color} className={styles.waveBarA} />
+      <rect x="5.8" y="1" width="2.4" height="10" rx="1.2" fill={color} className={styles.waveBarB} />
+      <rect x="10.6" y="3" width="2.4" height="8" rx="1.2" fill={color} className={styles.waveBarC} />
+    </svg>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. Persona-Reactive Full-Stage SVG Atmosphere (Grid / Circuit / Neural)    */
+/* -------------------------------------------------------------------------- */
+function PersonaBackdropPattern({
+  personaId,
+  primary,
+  accent,
+  vivid,
+}: {
+  personaId: HeroPersonaId;
+  primary: string;
+  accent: string;
+  vivid: boolean;
+}) {
+  const baseOpacity = vivid ? 0.5 : 0.14;
+  const lineOpacity = vivid ? 0.65 : 0.16;
+
+  if (personaId === "lamp") {
+    return (
+      <svg
+        viewBox="0 0 1440 680"
+        preserveAspectRatio="xMidYMid slice"
+        className="w-full h-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern
+            id={`lamp-grid-${vivid ? "v" : "b"}`}
+            width="64"
+            height="64"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M64 0H0V64"
+              stroke={primary}
+              strokeOpacity={baseOpacity * 0.45}
+              strokeWidth="0.8"
+            />
+            <circle cx="0" cy="0" r="1.4" fill={accent} fillOpacity={baseOpacity * 0.9} />
+          </pattern>
+        </defs>
+        <rect width="1440" height="680" fill={`url(#lamp-grid-${vivid ? "v" : "b"})`} />
+
+        {/* Orthogonal PCB circuit bus traces */}
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path
+            d="M420 128H704L768 192H1152L1216 128H1440"
+            stroke={primary}
+            strokeOpacity={lineOpacity}
+            strokeWidth="1.4"
+          />
+          <path
+            d="M420 128H704L768 192H1152L1216 128H1440"
+            stroke={accent}
+            strokeOpacity={vivid ? 0.9 : 0.35}
+            strokeWidth="1.8"
+            strokeDasharray="14 26"
+            className={styles.circuitPulseA}
+          />
+          <path
+            d="M640 448H896L960 384H1280L1344 448H1440"
+            stroke={primary}
+            strokeOpacity={lineOpacity}
+            strokeWidth="1.4"
+          />
+          <path
+            d="M640 448H896L960 384H1280L1344 448H1440"
+            stroke="#10b981"
+            strokeOpacity={vivid ? 0.85 : 0.28}
+            strokeWidth="1.8"
+            strokeDasharray="12 24"
+            className={styles.circuitPulseB}
+          />
+          <path
+            d="M192 512H512L576 576H1024"
+            stroke={accent}
+            strokeOpacity={lineOpacity * 0.85}
+            strokeWidth="1.3"
+          />
+          {/* Solder pad nodes */}
+          <circle cx="704" cy="128" r="3.5" stroke={accent} strokeOpacity={lineOpacity} strokeWidth="1.4" />
+          <circle cx="1152" cy="192" r="3.5" fill={primary} fillOpacity={lineOpacity} />
+          <circle cx="896" cy="448" r="3.5" stroke="#10b981" strokeOpacity={lineOpacity} strokeWidth="1.4" />
+          <circle cx="1280" cy="384" r="3.5" fill={accent} fillOpacity={lineOpacity} />
+          <circle cx="512" cy="512" r="3.2" stroke={primary} strokeOpacity={lineOpacity} strokeWidth="1.4" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (personaId === "ai") {
+    return (
+      <svg
+        viewBox="0 0 1440 680"
+        preserveAspectRatio="xMidYMid slice"
+        className="w-full h-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern
+            id={`ai-dots-${vivid ? "v" : "b"}`}
+            width="44"
+            height="44"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="22" cy="22" r="1.15" fill={primary} fillOpacity={baseOpacity * 0.65} />
+          </pattern>
+        </defs>
+        <rect width="1440" height="680" fill={`url(#ai-dots-${vivid ? "v" : "b"})`} />
+
+        {/* Lightweight Neural Constellation */}
+        <g strokeLinecap="round">
+          <path
+            d="M780 120L930 190L1110 110L1290 210L1180 350L990 310L860 440L1090 480L1320 420"
+            stroke={primary}
+            strokeOpacity={lineOpacity * 0.85}
+            strokeWidth="1.15"
+          />
+          <path
+            d="M930 190L990 310M1110 110L1180 350M990 310L1090 480M1290 210L1320 420"
+            stroke={accent}
+            strokeOpacity={lineOpacity * 0.7}
+            strokeWidth="1.1"
+            strokeDasharray="6 10"
+            className={styles.neuralLinkA}
+          />
+          <path
+            d="M780 120L860 440M1110 110L1090 480"
+            stroke="#a855f7"
+            strokeOpacity={vivid ? 0.55 : 0.14}
+            strokeWidth="1.1"
+            strokeDasharray="8 14"
+            className={styles.neuralLinkB}
+          />
+          {[
+            [780, 120, 3.2],
+            [930, 190, 4],
+            [1110, 110, 3.5],
+            [1290, 210, 4.2],
+            [1180, 350, 3.5],
+            [990, 310, 4.2],
+            [860, 440, 3.2],
+            [1090, 480, 4],
+            [1320, 420, 3.4],
+          ].map(([cx, cy, r], i) => (
+            <circle
+              key={i}
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill={i % 2 === 0 ? accent : primary}
+              fillOpacity={vivid ? 0.9 : 0.34}
+              className={i % 2 === 0 ? styles.nodePulseA : styles.nodePulseB}
+            />
+          ))}
+        </g>
+      </svg>
+    );
+  }
+
+  // Default: Full Stack Architectural Blueprint Grid + Precision Crop Marks
+  return (
+    <svg
+      viewBox="0 0 1440 680"
+      preserveAspectRatio="xMidYMid slice"
+      className="w-full h-full"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <pattern
+          id={`fs-grid-${vivid ? "v" : "b"}`}
+          width="48"
+          height="48"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M48 0H0V48"
+            stroke={primary}
+            strokeOpacity={baseOpacity * 0.42}
+            strokeWidth="0.75"
+          />
+          <circle cx="0" cy="0" r="1.2" fill={accent} fillOpacity={baseOpacity * 0.9} />
+        </pattern>
+      </defs>
+      <rect width="1440" height="680" fill={`url(#fs-grid-${vivid ? "v" : "b"})`} />
+
+      {/* Subtle architectural crosshair ticks */}
+      {[
+        [192, 144],
+        [672, 96],
+        [912, 240],
+        [1248, 144],
+        [1152, 480],
+        [528, 528],
+      ].map(([x, y], i) => (
+        <g
+          key={i}
+          stroke={i % 2 === 0 ? primary : accent}
+          strokeOpacity={lineOpacity * 1.1}
+          strokeWidth="1.35"
+          className={styles.blueprintMark}
+        >
+          <line x1={x - 7} y1={y} x2={x + 7} y2={y} />
+          <line x1={x} y1={y - 7} x2={x} y2={y + 7} />
+        </g>
+      ))}
+
+      {/* Delicate sweeping data wire behind stage */}
+      <path
+        d="M520 580C760 440 1020 520 1440 280"
+        stroke={accent}
+        strokeOpacity={vivid ? 0.55 : 0.16}
+        strokeWidth="1.4"
+        strokeDasharray="10 18"
+        className={styles.circuitPulseA}
+      />
+    </svg>
+  );
+}
+
+export function HeroPersonaBackdrop({
+  personaId,
+  primaryColor,
+  accentColor,
+}: {
+  personaId: HeroPersonaId;
+  primaryColor: string;
+  accentColor: string;
+}) {
+  return (
+    <div className={`absolute inset-0 pointer-events-none overflow-hidden ${styles.heroLeftFadeMask}`} aria-hidden="true">
+      {/* Base ambient architectural texture */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={`base-bg-${personaId}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35 }}
+          className="absolute inset-0"
+        >
+          <PersonaBackdropPattern
+            personaId={personaId}
+            primary={primaryColor}
+            accent={accentColor}
+            vivid={false}
+          />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Cursor-Spotlight Vivid Reveal Layer (pure CSS mask, zero React re-renders) */}
+      <div className={`hidden lg:block absolute inset-0 ${styles.heroSpotlightLayer}`}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`spot-bg-${personaId}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            className="absolute inset-0"
+          >
+            <PersonaBackdropPattern
+              personaId={personaId}
+              primary={primaryColor}
+              accent={accentColor}
+              vivid={true}
+            />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Desktop Right Stage: Dual-Orbit HUD Rings + Fiber-Optic Connector Lines */
+/* -------------------------------------------------------------------------- */
+export function HeroConnectedHudStage({
+  primaryColor,
+  accentColor,
+}: {
+  primaryColor: string;
+  accentColor: string;
+}) {
+  return (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
+      viewBox="0 0 450 450"
+      fill="none"
+      aria-hidden="true"
+    >
+      {/* Outer dashed HUD telemetry ring rotating slowly clockwise */}
+      <g className={styles.hudRingOuter}>
+        <circle
+          cx="225"
+          cy="225"
+          r="196"
+          stroke={primaryColor}
+          strokeOpacity="0.28"
+          strokeWidth="1.25"
+          strokeDasharray="4 10"
+        />
+        {/* 4 cardinal calibration ticks */}
+        <line x1="225" y1="22" x2="225" y2="34" stroke={accentColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.65" />
+        <line x1="225" y1="416" x2="225" y2="428" stroke={accentColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.65" />
+        <line x1="22" y1="225" x2="34" y2="225" stroke={primaryColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.55" />
+        <line x1="416" y1="225" x2="428" y2="225" stroke={primaryColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.55" />
+      </g>
+
+      {/* Inner partial precision arc rotating counter-clockwise */}
+      <g className={styles.hudRingInner}>
+        <circle
+          cx="225"
+          cy="225"
+          r="168"
+          stroke={accentColor}
+          strokeOpacity="0.45"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeDasharray="96 170 64 200"
+        />
+      </g>
+
+      {/* Tilted elliptical orbital track + travelling glowing comet node */}
+      <ellipse
+        cx="225"
+        cy="225"
+        rx="205"
+        ry="92"
+        transform="rotate(-26 225 225)"
+        stroke={primaryColor}
+        strokeOpacity="0.34"
+        strokeWidth="1.35"
+      />
+      <g className={styles.hudCometSpin}>
+        <circle cx="225" cy="29" r="9" fill={accentColor} fillOpacity="0.22" />
+        <circle cx="225" cy="29" r="4" fill={accentColor} />
+        <circle cx="225" cy="29" r="1.8" fill="#ffffff" />
+      </g>
+
+      {/* Fiber-Optic Connector Traces linking Portrait Core -> 3 Floating Cards */}
+      {/* Core -> Top-Left Mantra Card */}
+      <path
+        d="M148 122C122 104 98 92 78 72"
+        stroke={primaryColor}
+        strokeOpacity="0.32"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M148 122C122 104 98 92 78 72"
+        stroke={accentColor}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="10 26"
+        className={styles.traceFlowA}
+      />
+      <circle cx="148" cy="122" r="3.5" fill={accentColor} className={styles.nodePulseA} />
+
+      {/* Core -> Right Tech Stack Card */}
+      <path
+        d="M352 178C366 172 378 168 392 162"
+        stroke={primaryColor}
+        strokeOpacity="0.32"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M352 178C366 172 378 168 392 162"
+        stroke={primaryColor}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="8 22"
+        className={styles.traceFlowB}
+      />
+      <circle cx="352" cy="178" r="3.5" fill={primaryColor} className={styles.nodePulseB} />
+
+      {/* Core -> Bottom-Right Persona Mini-Scene */}
+      <path
+        d="M308 326C328 346 346 364 366 378"
+        stroke={accentColor}
+        strokeOpacity="0.34"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M308 326C328 346 346 364 366 378"
+        stroke={accentColor}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="9 24"
+        className={styles.traceFlowC}
+      />
+      <circle cx="308" cy="326" r="3.5" fill="#10b981" className={styles.nodePulseA} />
+    </svg>
+  );
+}

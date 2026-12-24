@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import { engineeringInsightsData } from "@/data/insights";
 import { useTheme } from "../theme/ThemeProvider";
 import styles from "./InsightsTickerSection.module.css";
 import {
@@ -14,17 +13,34 @@ import {
   Sparkles,
 } from "lucide-react";
 
-export function InsightsTickerSection() {
+export interface InsightTickerItem {
+  slug: string;
+  title: string;
+  summary: string;
+  category: string;
+  publishedAt: string;
+  readTime: string;
+}
+
+interface InsightsTickerSectionProps {
+  notes: InsightTickerItem[];
+  totalCount: number;
+}
+
+export function InsightsTickerSection({
+  notes,
+  totalCount,
+}: InsightsTickerSectionProps) {
   const { currentColorTheme } = useTheme();
 
-  if (!engineeringInsightsData || engineeringInsightsData.length === 0) {
+  if (!notes || notes.length === 0) {
     return null;
   }
 
-  const totalNotes = engineeringInsightsData.length;
-  const featuredNote = engineeringInsightsData[0];
-  const recentNotes = engineeringInsightsData.slice(1, 3);
-  const tickerItems = engineeringInsightsData.slice(0, 5);
+  const totalNotes = totalCount || notes.length;
+  const featuredNote = notes[0];
+  const recentNotes = notes.slice(1, 3);
+  const tickerItems = notes.slice(0, 5);
   // Duplicate array for seamless infinite loop
   const loopedTickerItems = [...tickerItems, ...tickerItems];
 

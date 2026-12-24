@@ -444,7 +444,7 @@ export function ContactSection() {
             <button
               type="button"
               onClick={handleCopyEmail}
-              className="flex flex-col items-center justify-center gap-1.5 min-h-[72px] p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white shadow-xs active:scale-95 transition-all"
+              className="flex flex-col items-center justify-center gap-1.5 min-h-[72px] p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white shadow-sm active:scale-95 transition-all"
             >
               {copiedEmail ? (
                 <>

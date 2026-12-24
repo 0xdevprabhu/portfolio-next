@@ -224,14 +224,129 @@ function detectAgenticIntent(
   };
 }
 
+const CHAT_RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+const CHAT_RATE_LIMIT_MAX_REQUESTS = 20;
+const MAX_MESSAGE_LENGTH = 600;
+const MAX_HISTORY_ITEMS = 6;
+const MAX_HISTORY_TEXT_LENGTH = 500;
+const GEMINI_TIMEOUT_MS = 12000;
+const GEMINI_MODELS = ["gemini-2.0-flash", "gemini-flash-latest"];
+
+const chatRateLimitStore = new Map<string, number[]>();
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return req.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+function isChatRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (chatRateLimitStore.get(ip) ?? []).filter(
+    (ts) => now - ts < CHAT_RATE_LIMIT_WINDOW_MS
+  );
+  if (recent.length >= CHAT_RATE_LIMIT_MAX_REQUESTS) {
+    chatRateLimitStore.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  chatRateLimitStore.set(ip, recent);
+  if (chatRateLimitStore.size > 1000) {
+    chatRateLimitStore.forEach((timestamps, key) => {
+      if (timestamps.every((ts) => now - ts >= CHAT_RATE_LIMIT_WINDOW_MS)) {
+        chatRateLimitStore.delete(key);
+      }
+    });
+  }
+  return false;
+}
+
+async function generateGeminiReply(apiKey: string, prompt: string): Promise<string | null> {
+  for (const model of GEMINI_MODELS) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.6,
+              maxOutputTokens: 400,
+            },
+          }),
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (typeof replyText === "string" && replyText.trim()) {
+          return replyText.trim();
+        }
+      }
+    } catch (geminiError) {
+      console.warn(`[Gemini ${model} failed]:`, geminiError);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getClientIp(req);
+    if (isChatRateLimited(clientIp)) {
+      return NextResponse.json<ChatResponsePayload>(
+        {
+          reply: "You're sending messages pretty fast! Please wait a moment and try again.",
+          actions: [{ type: "copy_email", label: "Copy Email", value: "0xdevprabhu@gmail.com" }],
+          followUps: ["Show projects", "Open resume"],
+        },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
-    const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const rawMessage = typeof body?.message === "string" ? body.message.trim() : "";
+    if (rawMessage.length > MAX_MESSAGE_LENGTH) {
+      return NextResponse.json<ChatResponsePayload>(
+        {
+          reply: `Please keep your message under ${MAX_MESSAGE_LENGTH} characters so I can answer quickly!`,
+          actions: [{ type: "navigate", label: "Go to Contact", value: "#contact" }],
+          followUps: ["Show AI projects", "Open resume", "Hire Prabhu"],
+        },
+        { status: 400 }
+      );
+    }
+
+    const message = rawMessage;
     const persona: PersonaMode =
       body?.persona === "client" || body?.persona === "dev" ? body.persona : "recruiter";
     const history: IncomingHistoryItem[] = Array.isArray(body?.history)
-      ? body.history.slice(-6)
+      ? body.history
+          .slice(-MAX_HISTORY_ITEMS)
+          .filter(
+            (h: unknown): h is IncomingHistoryItem =>
+              typeof h === "object" &&
+              h !== null &&
+              ((h as IncomingHistoryItem).sender === "user" ||
+                (h as IncomingHistoryItem).sender === "bot") &&
+              typeof (h as IncomingHistoryItem).text === "string"
+          )
+          .map((h: IncomingHistoryItem) => ({
+            sender: h.sender,
+            text: h.text.slice(0, MAX_HISTORY_TEXT_LENGTH),
+          }))
       : [];
 
     if (!message) {
@@ -249,38 +364,19 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (apiKey) {
-      try {
-        const formattedHistory = history
-          .map((h) => `${h.sender === "user" ? "User" : "Assistant"}: ${h.text}`)
-          .join("\n");
+      const formattedHistory = history
+        .map((h) => `${h.sender === "user" ? "User" : "Assistant"}: ${h.text}`)
+        .join("\n");
 
-        const fullPrompt = `${BASE_SYSTEM_PROMPT}\n${PERSONA_INSTRUCTIONS[persona]}\n\nRecent Conversation:\n${formattedHistory}\n\nUser Question: ${message}`;
-
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
-            }),
-          }
-        );
-
-        if (response.ok) {
-          const data = await response.json();
-          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (replyText) {
-            return NextResponse.json<ChatResponsePayload>({
-              reply: replyText.trim(),
-              actions: intent.actions,
-              followUps: intent.followUps,
-              autoAction: intent.autoAction,
-            });
-          }
-        }
-      } catch (geminiError) {
-        console.warn("[Gemini API failed, using local agentic fallback]:", geminiError);
+      const fullPrompt = `${BASE_SYSTEM_PROMPT}\n${PERSONA_INSTRUCTIONS[persona]}\n\nRecent Conversation:\n${formattedHistory}\n\nUser Question: ${message}`;
+      const replyText = await generateGeminiReply(apiKey, fullPrompt);
+      if (replyText) {
+        return NextResponse.json<ChatResponsePayload>({
+          reply: replyText,
+          actions: intent.actions,
+          followUps: intent.followUps,
+          autoAction: intent.autoAction,
+        });
       }
     }
 

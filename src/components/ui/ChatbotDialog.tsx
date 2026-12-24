@@ -382,7 +382,7 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
                 onClick={() => setPersona(id)}
                 className={`inline-flex items-center justify-center gap-1 py-1 rounded-lg text-[10.5px] font-bold transition-all ${
                   active
-                    ? "bg-white text-slate-900 shadow-xs"
+                    ? "bg-white text-slate-900 shadow-sm"
                     : "text-white/85 hover:bg-white/10"
                 }`}
               >
@@ -415,8 +415,8 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
               <div
                 className={`p-3 rounded-2xl max-w-[82%] leading-relaxed ${
                   msg.sender === "user"
-                    ? "text-white rounded-tr-none shadow-xs"
-                    : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-tl-none text-slate-800 dark:text-slate-200 shadow-xs"
+                    ? "text-white rounded-tr-none shadow-sm"
+                    : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-tl-none text-slate-800 dark:text-slate-200 shadow-sm"
                 }`}
                 style={
                   msg.sender === "user"
@@ -442,7 +442,7 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
                     key={`${msg.id}-${action.label}`}
                     type="button"
                     onClick={() => executeAction(action)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary transition-colors shadow-2xs"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary transition-colors shadow-sm"
                   >
                     {renderActionIcon(action.type)}
                     <span>
@@ -466,7 +466,7 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
             >
               <LivingBotSvg className="h-4 w-4" />
             </div>
-            <div className="p-3 rounded-2xl rounded-tl-none max-w-[82%] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 shadow-xs leading-relaxed">
+            <div className="p-3 rounded-2xl rounded-tl-none max-w-[82%] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 shadow-sm leading-relaxed">
               {renderFormattedText(typingText)}
               <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-primary animate-pulse" />
             </div>
@@ -543,7 +543,7 @@ export function ChatbotDialog({ onClose }: { onClose: () => void }) {
           type="submit"
           disabled={isLoading || typingText !== null || !inputValue.trim()}
           aria-label="Send message"
-          className="p-2.5 rounded-xl text-white shadow-xs transition-opacity hover:opacity-90 disabled:opacity-50 shrink-0"
+          className="p-2.5 rounded-xl text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50 shrink-0"
           style={{ backgroundColor: currentColorTheme.primary }}
         >
           <Send className="h-4 w-4" />

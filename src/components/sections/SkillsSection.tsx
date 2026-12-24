@@ -94,10 +94,20 @@ const SKILL_PROOF_MAP: Record<string, SkillProof> = {
     toolIds: ["tool-crop", "tool-qr", "tool-pdf-img", "tool-webp"],
     experienceNote: "Interactive wholesale pricing & canvas tools",
   },
+  TypeScript: {
+    tagline: "End-to-end static typing across React UIs, API contracts & board state.",
+    projectIds: ["portfolio-self", "chessmate-ai", "ai-assistant"],
+    experienceNote: "Strict TypeScript across Next.js App Router builds",
+  },
   "React JS": {
     tagline: "Component architectures, hooks state management & snappy SPAs.",
     projectIds: ["zipzap-jobs-portal", "mern-todo", "portfolio-self", "chessmate-ai"],
     experienceNote: "Modern Next.js & MERN web interfaces",
+  },
+  "Next.js": {
+    tagline: "App Router SSR/ISR, API route handlers, dynamic SEO & code-splitting.",
+    projectIds: ["portfolio-self", "chessmate-ai", "ai-assistant"],
+    experienceNote: "Production Next.js portfolios, AI apps & SEO portals",
   },
   "Tailwind CSS": {
     tagline: "Design-token utility styling, dark-mode theming & responsive bento grids.",
@@ -123,6 +133,21 @@ const SKILL_PROOF_MAP: Record<string, SkillProof> = {
     tagline: "Normalized relational schemas, indexed queries & inventory ledgers.",
     projectIds: ["grocerzap", "agent-platform", "niranya", "sirenpyro", "foodcher"],
     experienceNote: "Production order & catalog databases",
+  },
+  Python: {
+    tagline: "Automated scraping pipelines, ML prototypes & Stockfish UCI backends.",
+    projectIds: ["chessmate-ai", "zipzap-jobs-portal"],
+    experienceNote: "Gradtwin ML internship & cloud automation scripts",
+  },
+  FastAPI: {
+    tagline: "High-speed async Python REST APIs powering compute-heavy chess analysis.",
+    projectIds: ["chessmate-ai"],
+    experienceNote: "Decoupled engine evaluation backend",
+  },
+  Firebase: {
+    tagline: "Cloud Firestore real-time syncing & serverless persistence for dashboards.",
+    projectIds: ["zipzap-jobs-portal"],
+    experienceNote: "Deduplicated daily job feed storage",
   },
   "Linux Server": {
     tagline: "Ubuntu/VPS server hardening, SSH workflows & production deployment.",
@@ -406,8 +431,9 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
   const inspectedProof = getProofForSkill(inspectedSkill.name);
 
   // Split skills into 2 balanced rows for opposing marquee ribbons
-  const marqueeRowA = allEnrichedSkills.slice(0, 11);
-  const marqueeRowB = allEnrichedSkills.slice(11);
+  const midpoint = Math.ceil(allEnrichedSkills.length / 2);
+  const marqueeRowA = allEnrichedSkills.slice(0, midpoint);
+  const marqueeRowB = allEnrichedSkills.slice(midpoint);
 
   const handleDesktopFilterChange = (nextFilter: CategoryFilterId) => {
     setDesktopFilter(nextFilter);
@@ -436,7 +462,7 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
   return (
     <section
       id="skills"
-      className="contain-section relative py-20 px-4 sm:px-6 lg:px-8 w-full max-w-full overflow-hidden"
+      className="contain-section relative py-20 px-4 sm:px-6 lg:px-8 w-full max-w-full overflow-x-clip"
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
@@ -476,7 +502,7 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
                     setSelectedSkillName(s.name);
                     setDesktopFilter("all");
                   }}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-2xs text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary transition-colors cursor-pointer"
                 >
                   <Image
                     src={s.icon}
@@ -502,7 +528,7 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
                     setSelectedSkillName(s.name);
                     setDesktopFilter("all");
                   }}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800 shadow-2xs text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-primary transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800 shadow-sm text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-primary transition-colors cursor-pointer"
                 >
                   <Image
                     src={s.icon}
@@ -587,7 +613,7 @@ export function SkillsSection({ initialGitHubData }: SkillsSectionProps) {
           {/* Matrix + Sticky Skill Inspector Grid */}
           <div className="grid grid-cols-12 gap-6 items-start">
             {/* LEFT (7 cols): Interactive Constellation Grid */}
-            <div className="col-span-7 lg:col-span-8 p-5 lg:p-6 rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div className="col-span-7 lg:col-span-8 p-5 lg:p-6 rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Compass

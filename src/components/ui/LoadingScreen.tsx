@@ -4,9 +4,6 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { profileData } from "@/data/profile";
-import { projectsData } from "@/data/projects";
-import { certificatesData } from "@/data/certificates";
-import { skillCategories } from "@/data/skills";
 
 interface LoadingScreenProps {
   minDuration?: number;
@@ -207,15 +204,16 @@ const TECH_BUBBLES: TechBubble[] = [
   },
 ];
 
+// Preload only above-the-fold hero visuals so cellular users don't download all 49 images before first paint
 function buildCriticalAssetList(): string[] {
-  const urls = new Set<string>();
-  urls.add(profileData.avatar);
-  skillCategories.forEach((cat) => {
-    cat.skills.forEach((skill) => urls.add(skill.icon));
-  });
-  projectsData.forEach((proj) => urls.add(proj.image));
-  certificatesData.forEach((cert) => urls.add(cert.thumbnailUrl));
-  return Array.from(urls);
+  return [
+    profileData.avatar,
+    "/assets/images/react.svg",
+    "/assets/images/nextjs.svg",
+    "/assets/images/typescript.svg",
+    "/assets/images/tailwindcss.svg",
+    "/assets/images/mysql.svg",
+  ];
 }
 
 function preloadAndDecodeImage(src: string): Promise<void> {
@@ -285,7 +283,7 @@ export function LoadingScreen({ minDuration = 1700 }: LoadingScreenProps) {
       assetUrls.map((url) => preloadAndDecodeImage(url))
     );
     const maxPreloadCap = new Promise<void>((resolve) =>
-      setTimeout(resolve, 3200)
+      setTimeout(resolve, 1400)
     );
 
     Promise.race([preloadPromise, maxPreloadCap]).then(() => {
@@ -297,11 +295,11 @@ export function LoadingScreen({ minDuration = 1700 }: LoadingScreenProps) {
 
     const mergeTimer = setTimeout(() => {
       setPhase("merging");
-    }, 440);
+    }, 320);
 
     const avatarTimer = setTimeout(() => {
       setPhase("avatar");
-    }, 840);
+    }, 640);
 
     const minTimer = setTimeout(() => {
       minElapsed = true;
@@ -314,7 +312,7 @@ export function LoadingScreen({ minDuration = 1700 }: LoadingScreenProps) {
 
     const safetyTimer = setTimeout(() => {
       triggerExit();
-    }, 5500);
+    }, 2600);
 
     return () => {
       clearTimeout(mergeTimer);
@@ -330,12 +328,25 @@ export function LoadingScreen({ minDuration = 1700 }: LoadingScreenProps) {
   const isCircle = phase === "merging" || phase === "avatar";
   const showAvatarAndBubbles = phase === "avatar";
 
+  const skipIntro = () => {
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {}
+    document.documentElement.dataset.introSeen = "1";
+    setIsExiting(true);
+    setTimeout(() => {
+      setIsVisible(false);
+      document.body.style.overflow = "";
+    }, 180);
+  };
+
   return (
     <div
       id="portfolio-loading-screen"
       aria-label="Loading portfolio"
       role="status"
-      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center px-4 select-none overflow-hidden bg-slate-50 dark:bg-[#030712] transition-opacity duration-200 ease-out ${
+      onClick={skipIntro}
+      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center px-4 select-none overflow-hidden bg-slate-50 dark:bg-[#030712] cursor-pointer transition-opacity duration-200 ease-out ${
         isExiting ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
